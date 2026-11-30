@@ -32,7 +32,6 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { HasRole } from '@/components/auth/HasRole'
 import { useAuth } from '@/hooks/useAuth'
-import { api } from '@/lib/axios'
 import { cn } from '@/lib/utils'
 
 /** Maps the current URL pathname to a toolbar-visible page title. */
@@ -101,15 +100,17 @@ export function Shell({ children }: ShellProps): React.JSX.Element {
   }, [])
 
   /**
-   * POST /auth/logout to blacklist the JWT, then always clear the local
-   * session so a failed backend call never leaves the user stuck.
+   * Clear the local session and redirect to login.
+   *
+   * WHY no service call here?
+   * The real POST /auth/logout (JWT blacklisting) will be wired up in
+   * feature/auth via authService.logout(). At this scaffold stage only the
+   * client-side session teardown is needed: clear the Zustand store and
+   * redirect so the user cannot navigate back to protected pages.
    */
   const handleLogout = (): void => {
-    // Fire-and-forget: auth.service.logout will replace this in feature/auth.
-    api.post('/auth/logout').catch(() => undefined).finally(() => {
-      clearToken()
-      router.replace('/login')
-    })
+    clearToken()
+    router.replace('/login')
   }
 
   // Initials: prefer first+last initials, fall back to first letter of username.
