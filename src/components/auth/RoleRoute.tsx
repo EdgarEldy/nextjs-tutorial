@@ -12,14 +12,14 @@
  * ProtectedRoute so it only runs when authentication is confirmed. A user
  * without the required role sees a home-page redirect rather than an error.
  *
- * WHY no mounted guard here?
- * RoleRoute is used inside pages or layouts that are already wrapped by
- * ProtectedRoute, which handles the mounted/hydration concern. By the time
- * RoleRoute renders, the session is already confirmed.
+ * WHY useEffect for the redirect?
+ * In a Client Component, the Next.js server-side redirect() throws a special
+ * error that propagates outside the React lifecycle. useEffect with
+ * router.replace() is the correct client-side navigation pattern.
  */
 
-import { type ReactNode } from 'react'
-import { redirect } from 'next/navigation'
+import { useEffect, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
 import { useHasRole } from '@/hooks/useHasRole'
 
 /** Props for RoleRoute. */
@@ -38,16 +38,22 @@ interface RoleRouteProps {
  *
  * @param props.role - Required role name (case-insensitive)
  * @param props.children - Rendered when the user has the role
- * @returns children when authorised, redirects to / otherwise
+ * @returns children when authorised, null while redirecting otherwise
  */
 export function RoleRoute({ role, children }: RoleRouteProps): React.JSX.Element {
   const hasRole = useHasRole(role)
+  const router = useRouter()
 
-  if (!hasRole) {
-    // Redirect to home. The user is authenticated but not authorised; a redirect
-    // to home is safer than showing an empty page or a 403 error state.
-    redirect('/')
-  }
+  useEffect(() => {
+    if (!hasRole) {
+      // Redirect to home. The user is authenticated but not authorised; a redirect
+      // to home is safer than showing an empty page or a 403 error state.
+      router.replace('/')
+    }
+  }, [hasRole, router])
+
+  // Render nothing while the redirect is in-flight.
+  if (!hasRole) return <></>
 
   return <>{children}</>
 }
