@@ -18,15 +18,21 @@ import '@testing-library/jest-dom'
 import { vi } from 'vitest'
 
 // next/navigation hooks are not available in jsdom; replace with controllable stubs.
+// WHY a stable mockRouter object?
+// If useRouter() returned a new object on every call, each test would capture a
+// different vi.fn() instance than the component uses, making spy assertions fail.
+// A shared object means every call to useRouter() returns the same mocks.
+export const mockRouter = {
+  replace: vi.fn(),
+  push: vi.fn(),
+  back: vi.fn(),
+  forward: vi.fn(),
+  refresh: vi.fn(),
+  prefetch: vi.fn(),
+}
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    replace: vi.fn(),
-    push: vi.fn(),
-    back: vi.fn(),
-    forward: vi.fn(),
-    refresh: vi.fn(),
-    prefetch: vi.fn(),
-  }),
+  useRouter: () => mockRouter,
   usePathname: () => '/',
   useSearchParams: () => new URLSearchParams(),
 }))
