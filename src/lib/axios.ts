@@ -101,6 +101,7 @@ api.interceptors.response.use(
       // cannot call hooks, and (b) a full navigation clears any pending query
       // state, which is desirable after an auth failure.
       const returnUrl = encodeURIComponent(window.location.pathname + window.location.search)
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = `/login?returnUrl=${returnUrl}`
     }
 
