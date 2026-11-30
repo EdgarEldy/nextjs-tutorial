@@ -50,6 +50,10 @@ export function ProtectedRoute({ children }: ProtectedRouteProps): React.JSX.Ele
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    // This effect exists solely to flip mounted after hydration. Calling setState
+    // here is intentional -- it triggers exactly one additional render to unblock
+    // the auth check that cannot run during server-side rendering.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true)
   }, [])
 
