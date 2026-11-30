@@ -16,10 +16,11 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
-import { useRouter } from 'next/navigation'
 import { ProtectedRoute } from './ProtectedRoute'
 import { RoleRoute } from './RoleRoute'
 import { useAuthStore } from '@/stores/auth.store'
+// mockRouter is the stable shared object that useRouter() always returns in tests.
+import { mockRouter } from '@/test/setup'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -51,9 +52,6 @@ beforeEach(() => {
 
 describe('ProtectedRoute', () => {
   it('calls router.replace with /login?returnUrl= when not authenticated', async () => {
-    // Capture the replace mock from the first useRouter() call that the component makes.
-    const { replace } = useRouter()
-
     render(
       <ProtectedRoute>
         <div>Protected content</div>
@@ -62,7 +60,7 @@ describe('ProtectedRoute', () => {
 
     // waitFor lets the useEffect that fires the redirect complete.
     await waitFor(() => {
-      expect(replace).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?returnUrl=/))
+      expect(mockRouter.replace).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?returnUrl=/))
     })
   })
 
@@ -95,7 +93,6 @@ describe('ProtectedRoute', () => {
 
   it('does not call router.replace when authenticated', async () => {
     useAuthStore.getState().setToken(makeToken(['USER']))
-    const { replace } = useRouter()
 
     render(
       <ProtectedRoute>
@@ -107,7 +104,7 @@ describe('ProtectedRoute', () => {
       expect(screen.getByText('Protected content')).toBeInTheDocument()
     })
 
-    expect(replace).not.toHaveBeenCalled()
+    expect(mockRouter.replace).not.toHaveBeenCalled()
   })
 })
 
@@ -119,7 +116,6 @@ describe('RoleRoute', () => {
   it('calls router.replace with "/" when user lacks the required role', async () => {
     // Authenticated but only USER, not ADMIN.
     useAuthStore.getState().setToken(makeToken(['USER']))
-    const { replace } = useRouter()
 
     render(
       <RoleRoute role="ADMIN">
@@ -128,7 +124,7 @@ describe('RoleRoute', () => {
     )
 
     await waitFor(() => {
-      expect(replace).toHaveBeenCalledWith('/')
+      expect(mockRouter.replace).toHaveBeenCalledWith('/')
     })
   })
 
@@ -162,7 +158,6 @@ describe('RoleRoute', () => {
 
   it('does not call router.replace when user holds the required role', async () => {
     useAuthStore.getState().setToken(makeToken(['ADMIN']))
-    const { replace } = useRouter()
 
     render(
       <RoleRoute role="ADMIN">
@@ -174,6 +169,6 @@ describe('RoleRoute', () => {
       expect(screen.getByText('Admin content')).toBeInTheDocument()
     })
 
-    expect(replace).not.toHaveBeenCalled()
+    expect(mockRouter.replace).not.toHaveBeenCalled()
   })
 })
