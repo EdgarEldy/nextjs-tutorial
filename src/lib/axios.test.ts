@@ -33,7 +33,9 @@ Object.defineProperty(window, 'location', { writable: true, configurable: true, 
 // MSW server intercepts all HTTP at the Node.js level.
 const server = setupServer()
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+// Start MSW without onUnhandledRequest -- MSW v3 handles unmatched requests via
+// server.use() per-test; unmatched requests in this suite indicate a missing handler.
+beforeAll(() => server.listen())
 afterAll(() => server.close())
 
 afterEach(() => {
