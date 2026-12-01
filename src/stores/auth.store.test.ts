@@ -80,6 +80,16 @@ beforeEach(() => {
 // ---------------------------------------------------------------------------
 
 describe('setToken', () => {
+  it('rejects a token with an invalid claim type', () => {
+    const token = makeToken({ jti: '' })
+    expect(useAuthStore.getState().setToken(token)).toBe(false)
+    expect(useAuthStore.getState().isAuthenticated).toBe(false)
+  })
+
+  it('rejects an expired token', () => {
+    expect(useAuthStore.getState().setToken(makeToken({ exp: Math.floor(Date.now() / 1000) - 1 }))).toBe(false)
+  })
+
   it('sets isAuthenticated to true', () => {
     useAuthStore.getState().setToken(makeToken({ roles: [] }))
     expect(useAuthStore.getState().isAuthenticated).toBe(true)
