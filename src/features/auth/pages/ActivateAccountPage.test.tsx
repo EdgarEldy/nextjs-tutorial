@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import ActivateAccountPage from './ActivateAccountPage'
 import { useActivateMutation } from '@/features/auth/api/useAuthMutations'
-import { mockRouter } from '@/test/setup'
 
 vi.mock('@/features/auth/api/useAuthMutations', () => ({
   useActivateMutation: vi.fn(),
@@ -23,7 +22,7 @@ describe('ActivateAccountPage', () => {
   it('shows invalid or expired activation feedback inline', async () => {
     vi.mocked(useActivateMutation).mockReturnValue({
       isPending: false,
-      mutate: (_values, options) => options?.onError?.({
+      mutate: (_values: unknown, options?: { onError?: (error: unknown, variables: unknown, context: unknown) => void }) => options?.onError?.({
         status: 400,
         kind: 'VALIDATION',
         message: 'Invalid or expired activation code',

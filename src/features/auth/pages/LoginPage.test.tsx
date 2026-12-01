@@ -18,7 +18,7 @@ describe('LoginPage', () => {
   it('shows login 401 feedback inline', async () => {
     vi.mocked(useLoginMutation).mockReturnValue({
       isPending: false,
-      mutate: (_values, options) => options?.onError?.({
+      mutate: (_values: unknown, options?: { onError?: (error: unknown, variables: unknown, context: unknown) => void }) => options?.onError?.({
         status: 401,
         kind: 'UNAUTHENTICATED',
         message: 'Invalid credentials',
@@ -37,7 +37,7 @@ describe('LoginPage', () => {
   it('redirects to a safe return URL after login', async () => {
     vi.mocked(useLoginMutation).mockReturnValue({
       isPending: false,
-      mutate: (_values, options) => options?.onSuccess?.({} as never, {} as never, undefined),
+      mutate: (_values: unknown, options?: { onSuccess?: (data: unknown, variables: unknown, context: unknown) => void }) => options?.onSuccess?.({} as never, {} as never, undefined),
     } as never)
 
     render(<LoginPage />)

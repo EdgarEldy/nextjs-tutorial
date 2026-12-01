@@ -25,7 +25,7 @@ describe('RegisterPage', () => {
   it('navigates to activation after successful registration', async () => {
     vi.mocked(useRegisterMutation).mockReturnValue({
       isPending: false,
-      mutate: (_values, options) => options?.onSuccess?.({
+      mutate: (_values: unknown, options?: { onSuccess?: (data: unknown, variables: unknown, context: unknown) => void }) => options?.onSuccess?.({
         id: 1,
         first_name: 'Admin',
         last_name: 'User',

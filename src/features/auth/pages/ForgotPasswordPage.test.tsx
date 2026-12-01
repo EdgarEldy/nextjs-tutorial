@@ -13,7 +13,7 @@ describe('ForgotPasswordPage', () => {
   it('shows neutral confirmation after settlement', async () => {
     vi.mocked(useForgotPasswordMutation).mockReturnValue({
       isPending: false,
-      mutate: (_values, options) => options?.onSettled?.(undefined, undefined, {} as never, undefined),
+      mutate: (_values: unknown, options?: { onSettled?: (data: unknown, error: unknown, variables: unknown, context: unknown) => void }) => options?.onSettled?.(undefined, undefined, {} as never, undefined),
     } as never)
     render(<ForgotPasswordPage />)
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'unknown@example.com' } })
