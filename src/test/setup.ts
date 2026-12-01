@@ -31,8 +31,10 @@ export const mockRouter = {
   prefetch: vi.fn(),
 }
 
+export const mockSearchParams = new URLSearchParams()
+
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
   usePathname: () => '/',
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => mockSearchParams,
 }))
