@@ -55,7 +55,7 @@ export default function RegisterPage(): React.JSX.Element {
       {inlineError && <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{inlineError}</div>}
       {(['first_name', 'last_name', 'username', 'email', 'password', 'confirm_password'] as const).map((name) => (
         <label className="block space-y-1 text-sm" key={name}>
-          <span>{name.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpper())}</span>
+          <span>{name.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}</span>
           <input
             className="h-10 w-full rounded-md border border-input px-3"
             type={name.includes('password') ? 'password' : name === 'email' ? 'email' : 'text'}
