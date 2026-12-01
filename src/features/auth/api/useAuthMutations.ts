@@ -85,10 +85,14 @@ export function useResetPasswordMutation() {
  */
 export function useUpdateProfileMutation() {
   return useMutation({
-    mutationFn: ({ id, request }: { id: number; request: UpdateProfileRequest }) =>
-      updateProfile(id, request),
-    onSuccess: (user: UserResponse) => {
-      useAuthStore.getState().setCurrentUser(user)
+    mutationFn: ({ id, request }: { id: number; request: UpdateProfileRequest }) => {
+      const token = useAuthStore.getState().token
+      return updateProfile(id, request).then((user) => ({ user, token }))
+    },
+    onSuccess: ({ user, token }: { user: UserResponse; token: string | null }) => {
+      if (useAuthStore.getState().token === token) {
+        useAuthStore.getState().setCurrentUser(user)
+      }
     },
   })
 }
