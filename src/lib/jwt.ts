@@ -71,10 +71,24 @@ export function decodeJwt(token: string): JwtClaims | null {
         .join(''),
     )
 
-    // Parse and cast to JwtClaims. If the payload is missing expected fields
-    // (e.g. a token from a different issuer), the missing values will be
-    // undefined and the store will fall back to empty arrays.
-    return JSON.parse(json) as JwtClaims
+    const payload: unknown = JSON.parse(json)
+    if (!payload || typeof payload !== 'object') return null
+
+    const claims = payload as Record<string, unknown>
+    if (typeof claims.sub !== 'string' || claims.sub.trim() === '') return null
+    if (!Array.isArray(claims.roles) || !claims.roles.every((role) => typeof role === 'string')) return null
+    if (!Array.isArray(claims.permissions) ||
+      !claims.permissions.every((permission) => typeof permission === 'string')) return null
+    if (typeof claims.exp !== 'number' || !Number.isFinite(claims.exp)) return null
+    if (typeof claims.jti !== 'string' || claims.jti.trim() === '') return null
+
+    return {
+      sub: claims.sub,
+      roles: claims.roles,
+      permissions: claims.permissions,
+      exp: claims.exp,
+      jti: claims.jti,
+    }
   } catch {
     // Malformed token: return null so callers can treat it as "no session".
     return null
@@ -95,6 +109,13 @@ export function decodeJwt(token: string): JwtClaims | null {
  * @returns true if the token is still valid within the buffer
  */
 export function isTokenValid(claims: JwtClaims, bufferSeconds = 60): boolean {
+  if (typeof claims.sub !== 'string' || claims.sub.trim() === '') return false
+  if (!Array.isArray(claims.roles) || !claims.roles.every((role) => typeof role === 'string')) return false
+  if (!Array.isArray(claims.permissions) ||
+    !claims.permissions.every((permission) => typeof permission === 'string')) return false
+  if (typeof claims.exp !== 'number' || !Number.isFinite(claims.exp)) return false
+  if (typeof claims.jti !== 'string' || claims.jti.trim() === '') return false
+  if (!Number.isFinite(bufferSeconds) || bufferSeconds < 0) return false
   const nowSeconds = Date.now() / 1000
   return claims.exp > nowSeconds + bufferSeconds
 }
