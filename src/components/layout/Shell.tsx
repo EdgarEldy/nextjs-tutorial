@@ -35,6 +35,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { HasRole } from '@/components/auth/HasRole'
 import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/utils'
+import { useLogoutMutation } from '@/features/auth/api/useAuthMutations'
 
 /** Maps the current URL pathname to a toolbar-visible page title. */
 function getPageTitle(pathname: string): string {
@@ -64,6 +65,7 @@ interface ShellProps {
  */
 export function Shell({ children }: ShellProps): React.JSX.Element {
   const { isAuthenticated, currentUser, roles, clearToken } = useAuth()
+  const logoutMutation = useLogoutMutation()
   const router = useRouter()
   // usePathname is the Next.js equivalent of React Router's useLocation().pathname
   const pathname = usePathname()
@@ -103,16 +105,12 @@ export function Shell({ children }: ShellProps): React.JSX.Element {
   }, [])
 
   /**
-   * Clear the local session and redirect to login.
-   *
-   * WHY no service call here?
-   * The real POST /auth/logout (JWT blacklisting) will be wired up in
-   * feature/auth via authService.logout(). At this scaffold stage only the
-   * client-side session teardown is needed: clear the Zustand store and
-   * redirect so the user cannot navigate back to protected pages.
+   * Clear the local session immediately and start bounded backend logout.
+   * WHY navigation must happen independently of network availability.
+   * @returns No return value
    */
   const handleLogout = (): void => {
-    clearToken()
+    logoutMutation.mutate()
     router.replace('/login')
   }
 
