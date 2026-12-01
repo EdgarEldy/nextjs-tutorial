@@ -92,17 +92,20 @@ api.interceptors.response.use(
     const appError = mapAxiosError(error)
 
     if (appError.kind === 'UNAUTHENTICATED') {
-      // Clear the session. clearToken removes the JWT from localStorage and
-      // resets all Zustand auth state.
-      useAuthStore.getState().clearToken()
-
-      // Redirect to /login. We use window.location rather than the Next.js
-      // router here because: (a) the interceptor is not a React component and
-      // cannot call hooks, and (b) a full navigation clears any pending query
-      // state, which is desirable after an auth failure.
-      const returnUrl = encodeURIComponent(window.location.pathname + window.location.search)
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.href = `/login?returnUrl=${returnUrl}`
+      const authorization = error.config?.headers
+        ? (typeof error.config.headers.get === 'function'
+          ? error.config.headers.get('Authorization')
+          : error.config.headers.Authorization)
+        : undefined
+      const responseToken = typeof authorization === 'string'
+        ? authorization.replace(/^Bearer\s+/i, '').trim()
+        : undefined
+      const cleared = useAuthStore.getState().clearToken(responseToken)
+      if (cleared) {
+        const returnUrl = encodeURIComponent(window.location.pathname + window.location.search)
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = `/login?returnUrl=${returnUrl}`
+      }
     }
 
     // Re-throw as AppError so TanStack Query catches it and surfaces it to

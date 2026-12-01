@@ -18,9 +18,9 @@
  */
 
 import { QueryClientProvider } from '@tanstack/react-query'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import { Toaster } from 'sonner'
-import { queryClient } from '@/lib/queryClient'
+import { createQueryClient } from '@/lib/queryClient'
 import { decodeJwt, isTokenValid } from '@/lib/jwt'
 import { useAuthStore } from '@/stores/auth.store'
 import type { AppError } from '@/types/api'
@@ -40,22 +40,6 @@ import { toast } from 'sonner'
 // UNAUTHENTICATED is handled by the Axios interceptor (clear session +
 // redirect), so it never reaches TanStack Query's onError.
 // ---------------------------------------------------------------------------
-queryClient.setDefaultOptions({
-  mutations: {
-    onError: (error) => {
-      // The Axios interceptor re-throws AppError, not AxiosError, so the cast
-      // is safe as long as all network calls go through the api/publicApi instances.
-      const appErr = error as unknown as AppError
-      if (appErr.kind === 'FORBIDDEN') {
-        toast.error(appErr.message)
-      } else if (appErr.kind === 'SERVER' || appErr.kind === 'NETWORK') {
-        toast.error(appErr.message)
-      }
-      // CONFLICT and BUSINESS_RULE are handled inline in dialogs.
-    },
-  },
-})
-
 /** Props for AppProviders. */
 interface AppProvidersProps {
   /** The Next.js page tree to wrap with providers. */
@@ -74,7 +58,20 @@ interface AppProvidersProps {
  * @returns Provider-wrapped children with global toast portal
  */
 export function AppProviders({ children }: AppProvidersProps): React.JSX.Element {
+  const queryClient = useMemo(() => createQueryClient(), [])
   const { setToken, clearToken } = useAuthStore()
+
+  useEffect(() => {
+    queryClient.setDefaultOptions({
+      mutations: {
+        onError: (error) => {
+          const appErr = error as unknown as AppError
+          if (appErr.kind === 'FORBIDDEN') toast.error(appErr.message)
+          if (appErr.kind === 'SERVER' || appErr.kind === 'NETWORK') toast.error(appErr.message)
+        },
+      },
+    })
+  }, [queryClient])
 
   useEffect(() => {
     // Attempt to restore the session from a previously stored JWT.
@@ -96,6 +93,46 @@ export function AppProviders({ children }: AppProvidersProps): React.JSX.Element
     // feature/auth when it calls GET /auth/me after restoring the session.
     setToken(stored)
   }, [setToken, clearToken])
+
+  useEffect(() => {
+    const expireCurrentSession = () => {
+      const token = useAuthStore.getState().token
+      if (!token) return
+      const claims = decodeJwt(token)
+      if (!claims || !isTokenValid(claims)) clearToken(token)
+    }
+
+    expireCurrentSession()
+    const interval = window.setInterval(expireCurrentSession, 30_000)
+    return () => window.clearInterval(interval)
+  }, [clearToken])
+
+  useEffect(() => {
+    const clearPrivateCache = () => {
+      queryClient.cancelQueries()
+      queryClient.removeQueries()
+      queryClient.clear()
+    }
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== 'token') return
+      if (event.newValue) {
+        setToken(event.newValue)
+        clearPrivateCache()
+      } else {
+        clearToken()
+      }
+    }
+
+    window.addEventListener('storage', handleStorage)
+    window.addEventListener('shopadmin:session-changed', clearPrivateCache)
+    window.addEventListener('shopadmin:session-cleared', clearPrivateCache)
+    return () => {
+      window.removeEventListener('storage', handleStorage)
+      window.removeEventListener('shopadmin:session-changed', clearPrivateCache)
+      window.removeEventListener('shopadmin:session-cleared', clearPrivateCache)
+    }
+  }, [clearToken, queryClient, setToken])
 
   return (
     // QueryClientProvider makes `queryClient` available to every useQuery and

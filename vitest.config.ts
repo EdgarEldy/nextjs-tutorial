@@ -42,7 +42,7 @@ export default defineConfig({
   resolve: {
     alias: {
       // Mirror the @/* path alias from tsconfig.json so imports resolve the same way.
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
 })

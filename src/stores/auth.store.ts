@@ -22,7 +22,7 @@
  */
 
 import { create } from 'zustand'
-import { decodeJwt } from '@/lib/jwt'
+import { decodeJwt, isTokenValid } from '@/lib/jwt'
 import type { JwtClaims } from '@/lib/jwt'
 import type { RoleResponse } from '@/types/api'
 
@@ -73,14 +73,14 @@ export interface AuthState {
    *
    * @param token - Raw JWT string from AuthResponse.access_token
    */
-  setToken: (token: string) => void
+  setToken: (token: string) => boolean
 
   /**
    * Remove the token and reset all auth state.
    * Called on logout or when the Axios interceptor detects a 401.
    * Clears localStorage so a page reload does not restore the session.
    */
-  clearToken: () => void
+  clearToken: (expectedToken?: string) => boolean
 
   /**
    * Store the user profile loaded from GET /auth/me.
@@ -121,31 +121,41 @@ export const useAuthStore = create<AuthState>((set) => ({
   ...emptyState,
 
   setToken: (token: string) => {
-    // Persist to localStorage so the session survives a page refresh.
-    // AppProviders reads this key on mount and calls setToken() to restore.
-    localStorage.setItem(TOKEN_KEY, token)
-
-    // Decode the JWT payload WITHOUT verifying the signature.
-    // The backend is the authority; we decode only to read claims locally.
     const claims = decodeJwt(token)
+    if (!claims || !isTokenValid(claims)) {
+      localStorage.removeItem(TOKEN_KEY)
+      set(emptyState)
+      window.dispatchEvent(new CustomEvent('shopadmin:session-cleared'))
+      return false
+    }
 
+    const previousJti = useAuthStore.getState().claims?.jti
+    if (previousJti && previousJti !== claims.jti) {
+      window.dispatchEvent(new CustomEvent('shopadmin:session-changed'))
+    }
+
+    localStorage.setItem(TOKEN_KEY, token)
     set({
       token,
       claims,
-      // Fall back to empty arrays if the claims are unexpectedly null.
-      roles: claims?.roles ?? [],
-      permissions: claims?.permissions ?? [],
+      roles: claims.roles,
+      permissions: claims.permissions,
       isAuthenticated: true,
-      // isAdmin is true only when the ADMIN role is present in the claims.
-      isAdmin: (claims?.roles ?? []).includes('ADMIN'),
+      isAdmin: claims.roles.includes('ADMIN'),
     })
+    return true
   },
 
-  clearToken: () => {
-    // Remove from localStorage so a page reload does not auto-restore the
-    // session. This is called even if the logout HTTP call fails.
+  clearToken: (expectedToken?: string) => {
+    if (expectedToken) {
+      const activeToken = localStorage.getItem(TOKEN_KEY) ?? useAuthStore.getState().token
+      if (activeToken !== expectedToken) return false
+    }
+
     localStorage.removeItem(TOKEN_KEY)
     set(emptyState)
+    window.dispatchEvent(new CustomEvent('shopadmin:session-cleared'))
+    return true
   },
 
   setCurrentUser: (user: CurrentUser) => {

@@ -125,6 +125,17 @@ describe('decodeJwt: malformed tokens', () => {
     const notJson = btoa('this is not json').replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
     expect(decodeJwt(`header.${notJson}.sig`)).toBeNull()
   })
+
+  it.each([
+    ['missing sub', { ...VALID_CLAIMS_PAYLOAD, sub: undefined }],
+    ['wrong sub type', { ...VALID_CLAIMS_PAYLOAD, sub: 123 }],
+    ['wrong roles type', { ...VALID_CLAIMS_PAYLOAD, roles: 'ADMIN' }],
+    ['wrong permissions type', { ...VALID_CLAIMS_PAYLOAD, permissions: 'PRODUCT:READ' }],
+    ['wrong exp type', { ...VALID_CLAIMS_PAYLOAD, exp: '9999999999' }],
+    ['empty jti', { ...VALID_CLAIMS_PAYLOAD, jti: '   ' }],
+  ])('returns null for %s', (_label, payload) => {
+    expect(decodeJwt(makeJwt(payload))).toBeNull()
+  })
 })
 
 // ---------------------------------------------------------------------------

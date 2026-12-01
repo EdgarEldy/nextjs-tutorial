@@ -18,6 +18,7 @@ import {
   LayoutDashboard,
   Lock,
   LogOut,
+  Menu,
   Moon,
   Package,
   Shield,
@@ -26,6 +27,7 @@ import {
   Tag,
   UserRound,
   Users,
+  X,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -76,6 +78,7 @@ export function Shell({ children }: ShellProps): React.JSX.Element {
   })
 
   const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const userMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -132,11 +135,24 @@ export function Shell({ children }: ShellProps): React.JSX.Element {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
 
       {/* ================================================================== */}
       {/* Sidebar                                                              */}
       {/* ================================================================== */}
-      <aside className="flex h-full w-[248px] shrink-0 flex-col bg-sidebar-background">
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 h-full w-[248px] shrink-0 flex-col bg-sidebar-background transition-transform lg:relative lg:z-auto lg:flex lg:translate-x-0',
+          mobileMenuOpen ? 'flex translate-x-0' : 'hidden -translate-x-full lg:flex',
+        )}
+      >
 
         {/* Brand */}
         <div
@@ -150,23 +166,31 @@ export function Shell({ children }: ShellProps): React.JSX.Element {
             <div className="text-[15px] font-bold leading-tight text-white">ShopAdmin</div>
             <div className="text-[11px] text-sidebar-foreground">Next.js Tutorial</div>
           </div>
+          <button
+            type="button"
+            aria-label="Close navigation"
+            className="ml-auto flex h-8 w-8 items-center justify-center rounded-md text-white lg:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
 
         {/* Navigation */}
         <nav className="flex flex-1 flex-col gap-px overflow-y-auto px-2.5 py-3">
           <SectionTitle label="Main" />
-          <NavItem href="/" exact icon={<LayoutDashboard className="h-[17px] w-[17px]" />} label="Dashboard" currentPath={pathname} />
-          <NavItem href="/categories" icon={<Tag className="h-[17px] w-[17px]" />} label="Categories" currentPath={pathname} />
-          <NavItem href="/products" icon={<Package className="h-[17px] w-[17px]" />} label="Products" currentPath={pathname} />
-          <NavItem href="/customers" icon={<Users className="h-[17px] w-[17px]" />} label="Customers" currentPath={pathname} />
-          <NavItem href="/orders" icon={<ShoppingCart className="h-[17px] w-[17px]" />} label="Orders" currentPath={pathname} />
+          <NavItem href="/" exact icon={<LayoutDashboard className="h-[17px] w-[17px]" />} label="Dashboard" currentPath={pathname} onNavigate={() => setMobileMenuOpen(false)} />
+          <NavItem href="/categories" icon={<Tag className="h-[17px] w-[17px]" />} label="Categories" currentPath={pathname} onNavigate={() => setMobileMenuOpen(false)} />
+          <NavItem href="/products" icon={<Package className="h-[17px] w-[17px]" />} label="Products" currentPath={pathname} onNavigate={() => setMobileMenuOpen(false)} />
+          <NavItem href="/customers" icon={<Users className="h-[17px] w-[17px]" />} label="Customers" currentPath={pathname} onNavigate={() => setMobileMenuOpen(false)} />
+          <NavItem href="/orders" icon={<ShoppingCart className="h-[17px] w-[17px]" />} label="Orders" currentPath={pathname} onNavigate={() => setMobileMenuOpen(false)} />
 
           {/* Administration: visible only to users with the ADMIN role */}
           <HasRole role="ADMIN">
             <SectionTitle label="Admin" />
-            <NavItem href="/users" icon={<UserRound className="h-[17px] w-[17px]" />} label="Users" currentPath={pathname} />
-            <NavItem href="/roles" icon={<Shield className="h-[17px] w-[17px]" />} label="Roles" currentPath={pathname} />
-            <NavItem href="/permissions" icon={<Lock className="h-[17px] w-[17px]" />} label="Permissions" currentPath={pathname} />
+            <NavItem href="/users" icon={<UserRound className="h-[17px] w-[17px]" />} label="Users" currentPath={pathname} onNavigate={() => setMobileMenuOpen(false)} />
+            <NavItem href="/roles" icon={<Shield className="h-[17px] w-[17px]" />} label="Roles" currentPath={pathname} onNavigate={() => setMobileMenuOpen(false)} />
+            <NavItem href="/permissions" icon={<Lock className="h-[17px] w-[17px]" />} label="Permissions" currentPath={pathname} onNavigate={() => setMobileMenuOpen(false)} />
           </HasRole>
         </nav>
 
@@ -190,7 +214,15 @@ export function Shell({ children }: ShellProps): React.JSX.Element {
       <div className="flex flex-1 flex-col overflow-hidden">
 
         {/* Sticky toolbar */}
-        <header className="flex h-16 shrink-0 items-center gap-4 border-b bg-card px-6">
+        <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-card px-3 sm:px-6">
+          <button
+            type="button"
+            aria-label="Open navigation"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border lg:hidden"
+            onClick={() => setMobileMenuOpen(true)}
+          >
+            <Menu className="h-5 w-5" />
+          </button>
           <span className="flex-1 text-base font-bold">{pageTitle}</span>
 
           <div className="flex items-center gap-2.5">
@@ -222,7 +254,7 @@ export function Shell({ children }: ShellProps): React.JSX.Element {
                   <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-bold text-white">
                     {initials}
                   </div>
-                  <div className="text-left leading-tight">
+                  <div className="hidden text-left leading-tight sm:block">
                     <span className="block text-[13px] font-semibold">{displayName}</span>
                     <span className="block text-[11px] text-muted-foreground">{primaryRole}</span>
                   </div>
@@ -289,6 +321,7 @@ interface NavItemProps {
   exact?: boolean
   /** Current pathname from usePathname(), compared to determine active state. */
   currentPath: string
+  onNavigate: () => void
 }
 
 /**
@@ -302,12 +335,12 @@ interface NavItemProps {
  * @param props - href, icon, label, optional exact, and currentPath
  * @returns {React.JSX.Element} Styled anchor element with active highlight
  */
-function NavItem({ href, icon, label, exact, currentPath }: NavItemProps): React.JSX.Element {
+function NavItem({ href, icon, label, exact, currentPath, onNavigate }: NavItemProps): React.JSX.Element {
   // Determine active state: exact match for '/', prefix match for all others.
   const isActive = exact ? currentPath === href : currentPath.startsWith(href)
 
   return (
-    <Link href={href}>
+    <Link href={href} onClick={onNavigate}>
       <span
         className={cn(
           'flex items-center gap-[10px] rounded-[7px] px-[10px] py-[9px] text-[13.5px] font-medium transition-colors',
