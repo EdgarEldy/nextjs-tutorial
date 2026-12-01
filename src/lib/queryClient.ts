@@ -27,15 +27,13 @@ import { QueryClient } from '@tanstack/react-query'
  *
  * @returns Configured QueryClient singleton
  */
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      // Data is considered fresh for 1 minute. After that, the next access
-      // triggers a background refetch while stale data is shown immediately
-      // ("stale-while-revalidate" pattern).
-      staleTime: 60_000,
-      // Retry failed queries once before exposing the error state to the UI.
-      retry: 1,
+export function createQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60_000,
+        retry: 1,
+      },
     },
-  },
-})
+  })
+}
