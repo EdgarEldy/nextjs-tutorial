@@ -14,7 +14,7 @@ import { http, HttpResponse } from 'msw'
 import { api, publicApi } from './axios'
 
 // vi.hoisted ensures mockClearToken is defined before the vi.mock() factory runs.
-const mockClearToken = vi.hoisted(() => vi.fn())
+const mockClearToken = vi.hoisted(() => vi.fn(() => true))
 
 /**
  * Mock the auth store so clearToken() calls can be observed without touching
