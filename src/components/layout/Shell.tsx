@@ -64,7 +64,7 @@ interface ShellProps {
  * @returns {React.JSX.Element} Full-height shell with sidebar, toolbar and content
  */
 export function Shell({ children }: ShellProps): React.JSX.Element {
-  const { isAuthenticated, currentUser, roles, clearToken } = useAuth()
+  const { isAuthenticated, currentUser, roles } = useAuth()
   const logoutMutation = useLogoutMutation()
   const router = useRouter()
   // usePathname is the Next.js equivalent of React Router's useLocation().pathname
