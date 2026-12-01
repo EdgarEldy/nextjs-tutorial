@@ -30,7 +30,7 @@ export default function DashboardHomePage(): React.JSX.Element {
     <ProtectedRoute>
       <Shell>
         {/* Placeholder: the feature/dashboard branch replaces this content. */}
-        <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+        <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-2 text-center sm:px-6">
           <span className="text-5xl">📊</span>
           <h1 className="text-2xl font-semibold">Dashboard</h1>
           <p className="text-muted-foreground">
