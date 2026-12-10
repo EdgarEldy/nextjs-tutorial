@@ -47,6 +47,8 @@ interface ConfirmDialogProps {
    * Set this to `mutation.isPending` to prevent double-submission.
    */
   isPending?: boolean
+  /** Optional inline mutation error kept visible while the dialog remains open. */
+  error?: string
 }
 
 /**
@@ -71,6 +73,7 @@ export function ConfirmDialog({
   confirmLabel = 'Confirm',
   destructive = true,
   isPending = false,
+  error,
 }: ConfirmDialogProps): React.JSX.Element {
   return (
     // onOpenChange fires on Escape key and overlay click; treat both as Cancel.
@@ -80,6 +83,14 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {error && (
+          <div
+            role="alert"
+            className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+          >
+            {error}
+          </div>
+        )}
 
         <DialogFooter>
           <Button
