@@ -849,27 +849,27 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/auth/types/index.ts`
-- [ ] Create `src/features/auth/api/auth.service.ts`
-- [ ] Implement login, register, activate, forgot-password and reset-password calls
-- [ ] Implement logout and current-user calls
-- [ ] Create `src/features/auth/api/useAuthMutations.ts`
-- [ ] Create `src/app/(auth)/login/page.tsx`
-- [ ] Create `src/app/(auth)/register/page.tsx`
-- [ ] Create `src/app/(auth)/activate-account/page.tsx`
-- [ ] Create `src/app/(auth)/forgot-password/page.tsx`
-- [ ] Create `src/app/(auth)/reset-password/page.tsx`
-- [ ] Create `src/app/(dashboard)/profile/page.tsx`
-- [ ] Create login form with React Hook Form and Zod
-- [ ] Show login 401 errors inline without clearing the session
-- [ ] Redirect successful login to the return URL or Dashboard
-- [ ] Create register form and navigate to activation after success
-- [ ] Map activation 400 and 422 errors inline
-- [ ] Create neutral forgot-password confirmation behavior
-- [ ] Read reset token from the query string
-- [ ] Create profile view for authenticated users and an ADMIN-only username/email edit dialog
-- [ ] Start a bounded backend logout request and clear the local session immediately, even if it fails
-- [ ] Tests: login, register, activation, password reset, ADMIN-only profile editing, session restore and late query/mutation responses after session replacement
+- [x] Create `src/features/auth/types/index.ts`
+- [x] Create `src/features/auth/api/auth.service.ts`
+- [x] Implement login, register, activate, forgot-password and reset-password calls
+- [x] Implement logout and current-user calls
+- [x] Create `src/features/auth/api/useAuthMutations.ts`
+- [x] Create `src/app/(auth)/login/page.tsx`
+- [x] Create `src/app/(auth)/register/page.tsx`
+- [x] Create `src/app/(auth)/activate-account/page.tsx`
+- [x] Create `src/app/(auth)/forgot-password/page.tsx`
+- [x] Create `src/app/(auth)/reset-password/page.tsx`
+- [x] Create `src/app/(dashboard)/profile/page.tsx`
+- [x] Create login form with React Hook Form and Zod
+- [x] Show login 401 errors inline without clearing the session
+- [x] Redirect successful login to the return URL or Dashboard
+- [x] Create register form and navigate to activation after success
+- [x] Map activation 400 and 422 errors inline
+- [x] Create neutral forgot-password confirmation behavior
+- [x] Read reset token from the query string
+- [x] Create profile view for authenticated users and an ADMIN-only username/email edit dialog
+- [x] Start a bounded backend logout request and clear the local session immediately, even if it fails
+- [x] Tests: login, register, activation, password reset, ADMIN-only profile editing, session restore and late query/mutation responses after session replacement
 
 ---
 
