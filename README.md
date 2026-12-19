@@ -877,23 +877,23 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/users/types/index.ts`
-- [ ] Create `src/features/users/api/users.service.ts`
-- [ ] Create `src/features/users/api/useUsers.ts`
-- [ ] Create `src/features/users/api/useUserMutations.ts`
-- [ ] Create `src/app/(dashboard)/users/page.tsx`
-- [ ] Create `src/features/users/pages/UsersPage.tsx`
-- [ ] Create `src/features/users/dialogs/EditUserDialog.tsx`
-- [ ] Create `src/features/users/dialogs/ManageRolesDialog.tsx`
-- [ ] Disable lock and delete actions on the current account
-- [ ] Implement lock, unlock and delete mutations
-- [ ] Implement the role add/remove diff in one PATCH request
-- [ ] Create role types, service, hooks and page
-- [ ] Create role form and manage-permissions dialogs
-- [ ] Create permission types, service, hooks, page and form dialog
-- [ ] Protect administration routes with `RoleRoute role="ADMIN"`
-- [ ] Show 422 role and permission deletion errors inline
-- [ ] Tests: own-account protection, role diff, permission diff and 422 states
+- [x] Create `src/features/users/types/index.ts`
+- [x] Create `src/features/users/api/users.service.ts`
+- [x] Create `src/features/users/api/useUsers.ts`
+- [x] Create `src/features/users/api/useUserMutations.ts`
+- [x] Create `src/app/(dashboard)/users/page.tsx`
+- [x] Create `src/features/users/pages/UsersPage.tsx`
+- [x] Create `src/features/users/dialogs/EditUserDialog.tsx`
+- [x] Create `src/features/users/dialogs/ManageRolesDialog.tsx`
+- [x] Disable lock and delete actions on the current account
+- [x] Implement lock, unlock and delete mutations
+- [x] Implement the role add/remove diff in one PATCH request
+- [x] Create role types, service, hooks and page
+- [x] Create role form and manage-permissions dialogs
+- [x] Create permission types, service, hooks, page and form dialog
+- [x] Protect administration routes with `RoleRoute role="ADMIN"`
+- [x] Show 422 role and permission deletion errors inline
+- [x] Tests: own-account protection, role diff, permission diff and 422 states
 
 ---
 
