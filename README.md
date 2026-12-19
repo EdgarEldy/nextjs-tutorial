@@ -901,21 +901,21 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/categories/types/index.ts`
-- [ ] Create `src/features/categories/api/categories.service.ts`
-- [ ] Use `publicApi` for list and detail reads
-- [ ] Create `src/features/categories/api/useCategories.ts`
-- [ ] Create `src/features/categories/api/useCategoryMutations.ts`
-- [ ] Use `api` for create, update and delete mutations
-- [ ] Create `src/features/categories/dialogs/CategoryFormDialog.tsx`
-- [ ] Create `src/app/(dashboard)/categories/page.tsx`
-- [ ] Create `src/features/categories/pages/CategoriesPage.tsx`
-- [ ] Create `src/app/(dashboard)/categories/[id]/page.tsx`
-- [ ] Create `src/features/categories/pages/CategoryDetailPage.tsx`
-- [ ] Implement paginated table and kebab actions
-- [ ] Show 422 delete errors in a toast and keep the row visible
-- [ ] Expose categories to the product dialog
-- [ ] Tests: list states, detail, validation and delete rejection
+- [x] Create `src/features/categories/types/index.ts`
+- [x] Create `src/features/categories/api/categories.service.ts`
+- [x] Use `publicApi` for list and detail reads
+- [x] Create `src/features/categories/api/useCategories.ts`
+- [x] Create `src/features/categories/api/useCategoryMutations.ts`
+- [x] Use `api` for create, update and delete mutations
+- [x] Create `src/features/categories/dialogs/CategoryFormDialog.tsx`
+- [x] Create `src/app/(dashboard)/categories/page.tsx`
+- [x] Create `src/features/categories/pages/CategoriesPage.tsx`
+- [x] Create `src/app/(dashboard)/categories/[id]/page.tsx`
+- [x] Create `src/features/categories/pages/CategoryDetailPage.tsx`
+- [x] Implement paginated table and row actions
+- [x] Show 422 delete errors inline and keep the row visible
+- [x] Expose categories to the product dialog
+- [x] Tests: list states, detail, validation and delete rejection
 
 ---
 
