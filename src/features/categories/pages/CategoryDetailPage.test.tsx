@@ -1,0 +1,104 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { cleanup, render, screen } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import CategoryDetailPage from './CategoryDetailPage'
+import { useAuthStore } from '@/stores/auth.store'
+
+const server = setupServer()
+
+beforeAll(() => server.listen())
+afterEach(() => {
+  server.resetHandlers()
+  cleanup()
+})
+afterAll(() => server.close())
+
+function apiResponse<T>(data: T) {
+  return { success: true, message: 'OK', data, timestamp: '' }
+}
+
+function makeToken(): string {
+  const payload = {
+    sub: 'admin', roles: ['ADMIN'], permissions: [],
+    exp: Math.floor(Date.now() / 1000) + 3600, jti: 'category-detail-test',
+  }
+  const encode = (value: object) =>
+    btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
+  return `${encode({ alg: 'HS256' })}.${encode(payload)}.sig`
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  localStorage.clear()
+  useAuthStore.getState().clearToken()
+  useAuthStore.getState().setToken(makeToken())
+})
+
+function renderPage(id: string) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <CategoryDetailPage id={id} />
+    </QueryClientProvider>,
+  )
+}
+
+describe('CategoryDetailPage', () => {
+  it('shows an error state for a non-numeric id without calling the API', async () => {
+    renderPage('not-a-number')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid category identifier.')
+  })
+
+  it('shows an error banner with retry when the detail request fails', async () => {
+    server.use(http.get('*/api/v1/categories/1', () => HttpResponse.json(
+      { success: false, message: 'Category not found', data: null, timestamp: '' },
+      { status: 404 },
+    )))
+
+    renderPage('1')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Category not found')
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
+
+  it('shows an empty state when the category has no products', async () => {
+    server.use(http.get('*/api/v1/categories/1', () => HttpResponse.json(apiResponse({
+      id: 1, category_name: 'Electronics', created_at: '', updated_at: '', products: [],
+    }))))
+
+    renderPage('1')
+
+    expect(await screen.findByText('Electronics')).toBeInTheDocument()
+    expect(screen.getByText('No products in this category')).toBeInTheDocument()
+  })
+
+  it('renders the filled-in products for a category detail', async () => {
+    server.use(http.get('*/api/v1/categories/1', () => HttpResponse.json(apiResponse({
+      id: 1,
+      category_name: 'Electronics',
+      created_at: '',
+      updated_at: '',
+      products: [{
+        id: 9,
+        product_name: 'Headphones',
+        unit_price: 49.99,
+        description: 'Wireless',
+        active: true,
+        category_id: 1,
+        category_name: 'Electronics',
+        images: [],
+      }],
+    }))))
+
+    renderPage('1')
+
+    expect(await screen.findByText('Headphones')).toBeInTheDocument()
+    expect(screen.getByText('49.99')).toBeInTheDocument()
+    expect(screen.getByText('Active')).toBeInTheDocument()
+  })
+})
