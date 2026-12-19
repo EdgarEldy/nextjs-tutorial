@@ -810,38 +810,38 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Initialize Next.js App Router with TypeScript, Tailwind CSS and shadcn/ui
-- [ ] Configure `dev`, `start`, `lint`, `test` and `build` scripts in `package.json`
-- [ ] Configure the `@/*` path alias and API rewrite to `localhost:8080`
-- [ ] Create `src/app/layout.tsx` with metadata and application providers
-- [ ] Create `src/app/globals.css` with the indigo ShopAdmin theme
-- [ ] Create `src/types/api.ts` with `ApiResponse`, `PageResponse`, `ProblemDetail` and `AppError`
-- [ ] Create `src/lib/jwt.ts` to decode JWT claims without signature verification
-- [ ] Create `src/lib/errorMapper.ts` for 400, 401, 403, 404, 409, 422, 5xx and network errors
-- [ ] Create `src/lib/axios.ts` with authenticated `api` and public `publicApi` instances
-- [ ] Add the Bearer token request interceptor to `api`
-- [ ] Add the AppError response interceptor to both Axios instances
-- [ ] Create `src/lib/queryClient.ts` and `src/providers/AppProviders.tsx`
-- [ ] Create `src/stores/auth.store.ts` with Zustand
-- [ ] Implement `setToken`, `clearToken`, `isAuthenticated`, `isAdmin`, `roles` and `permissions`
-- [ ] Create `src/hooks/useAuth.ts`
-- [ ] Create `src/hooks/useHasRole.ts`
-- [ ] Create `src/hooks/useHasPermission.ts`
-- [ ] Create `src/hooks/usePagination.ts`
-- [ ] Create `src/components/auth/ProtectedRoute.tsx`
-- [ ] Create `src/components/auth/RoleRoute.tsx`
-- [ ] Create `src/components/auth/HasRole.tsx`
-- [ ] Create `src/components/auth/HasPermission.tsx`
-- [ ] Create `src/components/layout/Shell.tsx`
-- [ ] Create `src/components/layout/NotFound.tsx`
-- [ ] Create `src/components/ui/PageHeader.tsx`
-- [ ] Create `src/components/ui/LoadingSpinner.tsx`
-- [ ] Create `src/components/ui/ErrorBanner.tsx`
-- [ ] Create `src/components/ui/EmptyState.tsx`
-- [ ] Create `src/components/ui/ConfirmDialog.tsx`
-- [ ] Create `(auth)` and `(dashboard)` route groups
-- [ ] Create route loading, error and not-found UI
-- [ ] Tests: JWT, error mapping, Axios instances, auth store and guards; verify cache isolation and stale 401 handling across session changes
+- [x] Initialize Next.js App Router with TypeScript, Tailwind CSS and shadcn/ui
+- [x] Configure `dev`, `start`, `lint`, `test` and `build` scripts in `package.json`
+- [x] Configure the `@/*` path alias and API rewrite to `localhost:8080`
+- [x] Create `src/app/layout.tsx` with metadata and application providers
+- [x] Create `src/app/globals.css` with the indigo ShopAdmin theme
+- [x] Create `src/types/api.ts` with `ApiResponse`, `PageResponse`, `ProblemDetail` and `AppError`
+- [x] Create `src/lib/jwt.ts` to decode JWT claims without signature verification
+- [x] Create `src/lib/errorMapper.ts` for 400, 401, 403, 404, 409, 422, 5xx and network errors
+- [x] Create `src/lib/axios.ts` with authenticated `api` and public `publicApi` instances
+- [x] Add the Bearer token request interceptor to `api`
+- [x] Add the AppError response interceptor to both Axios instances
+- [x] Create `src/lib/queryClient.ts` and `src/providers/AppProviders.tsx`
+- [x] Create `src/stores/auth.store.ts` with Zustand
+- [x] Implement `setToken`, `clearToken`, `isAuthenticated`, `isAdmin`, `roles` and `permissions`
+- [x] Create `src/hooks/useAuth.ts`
+- [x] Create `src/hooks/useHasRole.ts`
+- [x] Create `src/hooks/useHasPermission.ts`
+- [x] Create `src/hooks/usePagination.ts`
+- [x] Create `src/components/auth/ProtectedRoute.tsx`
+- [x] Create `src/components/auth/RoleRoute.tsx`
+- [x] Create `src/components/auth/HasRole.tsx`
+- [x] Create `src/components/auth/HasPermission.tsx`
+- [x] Create `src/components/layout/Shell.tsx`
+- [x] Create `src/components/layout/NotFound.tsx`
+- [x] Create `src/components/ui/PageHeader.tsx`
+- [x] Create `src/components/ui/LoadingSpinner.tsx`
+- [x] Create `src/components/ui/ErrorBanner.tsx`
+- [x] Create `src/components/ui/EmptyState.tsx`
+- [x] Create `src/components/ui/ConfirmDialog.tsx`
+- [x] Create `(auth)` and `(dashboard)` route groups
+- [x] Create route loading, error and not-found UI
+- [x] Tests: JWT, error mapping, Axios instances, auth store and guards; verify cache isolation and stale 401 handling across session changes
 
 ---
 
@@ -849,27 +849,27 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/auth/types/index.ts`
-- [ ] Create `src/features/auth/api/auth.service.ts`
-- [ ] Implement login, register, activate, forgot-password and reset-password calls
-- [ ] Implement logout and current-user calls
-- [ ] Create `src/features/auth/api/useAuthMutations.ts`
-- [ ] Create `src/app/(auth)/login/page.tsx`
-- [ ] Create `src/app/(auth)/register/page.tsx`
-- [ ] Create `src/app/(auth)/activate-account/page.tsx`
-- [ ] Create `src/app/(auth)/forgot-password/page.tsx`
-- [ ] Create `src/app/(auth)/reset-password/page.tsx`
-- [ ] Create `src/app/(dashboard)/profile/page.tsx`
-- [ ] Create login form with React Hook Form and Zod
-- [ ] Show login 401 errors inline without clearing the session
-- [ ] Redirect successful login to the return URL or Dashboard
-- [ ] Create register form and navigate to activation after success
-- [ ] Map activation 400 and 422 errors inline
-- [ ] Create neutral forgot-password confirmation behavior
-- [ ] Read reset token from the query string
-- [ ] Create profile view for authenticated users and an ADMIN-only username/email edit dialog
-- [ ] Start a bounded backend logout request and clear the local session immediately, even if it fails
-- [ ] Tests: login, register, activation, password reset, ADMIN-only profile editing, session restore and late query/mutation responses after session replacement
+- [x] Create `src/features/auth/types/index.ts`
+- [x] Create `src/features/auth/api/auth.service.ts`
+- [x] Implement login, register, activate, forgot-password and reset-password calls
+- [x] Implement logout and current-user calls
+- [x] Create `src/features/auth/api/useAuthMutations.ts`
+- [x] Create `src/app/(auth)/login/page.tsx`
+- [x] Create `src/app/(auth)/register/page.tsx`
+- [x] Create `src/app/(auth)/activate-account/page.tsx`
+- [x] Create `src/app/(auth)/forgot-password/page.tsx`
+- [x] Create `src/app/(auth)/reset-password/page.tsx`
+- [x] Create `src/app/(dashboard)/profile/page.tsx`
+- [x] Create login form with React Hook Form and Zod
+- [x] Show login 401 errors inline without clearing the session
+- [x] Redirect successful login to the return URL or Dashboard
+- [x] Create register form and navigate to activation after success
+- [x] Map activation 400 and 422 errors inline
+- [x] Create neutral forgot-password confirmation behavior
+- [x] Read reset token from the query string
+- [x] Create profile view for authenticated users and an ADMIN-only username/email edit dialog
+- [x] Start a bounded backend logout request and clear the local session immediately, even if it fails
+- [x] Tests: login, register, activation, password reset, ADMIN-only profile editing, session restore and late query/mutation responses after session replacement
 
 ---
 
