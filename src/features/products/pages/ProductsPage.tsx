@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import { HasRole } from '@/components/auth/HasRole'
@@ -64,8 +64,10 @@ function mutationErrorMessage(error: unknown): string {
  */
 function ProductsContent(): React.JSX.Element {
   const pagination = usePagination({ defaultSize: 10 })
+  const { resetPage } = pagination
   const categoryOptionsQuery = useCategoryOptions()
   const [filters, setFilters] = useState<ProductFilters>(EMPTY_FILTERS)
+  const [nameInput, setNameInput] = useState('')
   const deleteMutation = useDeleteProductMutation()
   const [formProduct, setFormProduct] = useState<ProductResponse | null>(null)
   const [formOpen, setFormOpen] = useState(false)
@@ -86,6 +88,17 @@ function ProductsContent(): React.JSX.Element {
     setFilters((current) => ({ ...current, ...patch }))
     pagination.resetPage()
   }
+
+  // Debounce the free-text name filter so every keystroke does not fire its
+  // own request; category and price filters still apply immediately since
+  // they are discrete selections rather than a typed query.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setFilters((current) => ({ ...current, productName: nameInput }))
+      resetPage()
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [nameInput, resetPage])
 
   const openCreate = (): void => {
     setFormProduct(null)
@@ -156,8 +169,8 @@ function ProductsContent(): React.JSX.Element {
           <span>Filter by product name</span>
           <input
             className="h-10 w-full rounded-md border border-input bg-background px-3"
-            value={filters.productName}
-            onChange={(event) => updateFilter({ productName: event.target.value })}
+            value={nameInput}
+            onChange={(event) => setNameInput(event.target.value)}
           />
         </label>
         <label className="block space-y-1 text-sm">
