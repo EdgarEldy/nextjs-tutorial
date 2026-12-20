@@ -80,4 +80,14 @@ describe('cart service', () => {
     localStorage.setItem('token', 'test-token')
     await expect(clearCart()).resolves.toMatchObject({ items: [], total: 0 })
   })
+
+  it('normalizes a server error into an AppError', async () => {
+    server.use(http.get('*/api/v1/cart', () => HttpResponse.json(
+      { success: false, message: 'Cart unavailable', data: null, timestamp: '' },
+      { status: 500 },
+    )))
+
+    localStorage.setItem('token', 'test-token')
+    await expect(getCart()).rejects.toMatchObject({ kind: 'SERVER', status: 500, message: 'Cart unavailable' })
+  })
 })
