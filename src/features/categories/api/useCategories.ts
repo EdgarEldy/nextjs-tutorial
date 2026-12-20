@@ -48,9 +48,9 @@ export function useCategory(id: number) {
  * down to the `content` array so consumers don't need to know about paging
  * at all.
  *
- * `staleTime` mirrors react-tutorial's `useAllCategories`, which caches the
- * flat option list for five minutes: it backs a picker, not a live table, so
- * refetching on every component mount would be wasted work.
+ * `staleTime` caches the flat option list for five minutes: it backs a
+ * picker, not a live table, so refetching on every component mount would be
+ * wasted work.
  * @returns TanStack query resolving to the flat category array
  */
 export function useCategoryOptions() {
