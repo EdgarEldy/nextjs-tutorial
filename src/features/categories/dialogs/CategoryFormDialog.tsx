@@ -37,11 +37,9 @@ interface CategoryFormDialogProps {
 /**
  * Read an AppError without unsafe casts.
  *
- * WHY: react-tutorial's CategoryFormDialog maps a VALIDATION error's
- * `fieldErrors` directly onto the matching React Hook Form field via
- * `setError`, instead of only surfacing a generic banner. This repo's own
- * EditUserDialog follows the same pattern; CategoryFormDialog previously
- * diverged from both by dropping fieldErrors on the floor.
+ * WHY: a VALIDATION error's `fieldErrors` should map directly onto the
+ * matching React Hook Form field via `setError`, instead of only surfacing
+ * a generic banner, matching this repo's own EditUserDialog convention.
  * @param error Unknown TanStack mutation error
  * @returns Normalized app error or undefined
  */
