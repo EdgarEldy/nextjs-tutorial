@@ -49,6 +49,15 @@ function CustomerDetailContent({ id }: CustomerDetailPageProps): React.JSX.Eleme
   const customerQuery = useCustomer(customerId)
   const ordersPagination = usePagination({ defaultSize: 5 })
   const ordersQuery = useCustomerOrders(customerId, ordersPagination.params)
+  const notFound = isCustomerNotFound(customerQuery.error)
+
+  const backAction = (
+    <Button asChild size="sm" variant="outline">
+      <Link href="/customers">
+        <ArrowLeft /> Back to customers
+      </Link>
+    </Button>
+  )
 
   return (
     <div>
@@ -59,10 +68,21 @@ function CustomerDetailContent({ id }: CustomerDetailPageProps): React.JSX.Eleme
       </Button>
 
       {!isValidId && (
-        <ErrorBanner error={{ kind: 'NOT_FOUND', status: 404, message: 'Invalid customer identifier.' }} />
+        <EmptyState
+          title="Customer not found"
+          description="No customer exists for this link."
+          action={backAction}
+        />
       )}
       {isValidId && customerQuery.isPending && <LoadingSpinner label="Loading customer" />}
-      {isValidId && customerQuery.isError && (
+      {isValidId && customerQuery.isError && notFound && (
+        <EmptyState
+          title="Customer not found"
+          description="This customer may have been removed."
+          action={backAction}
+        />
+      )}
+      {isValidId && customerQuery.isError && !notFound && (
         <ErrorBanner error={customerQuery.error} onRetry={() => void customerQuery.refetch()} />
       )}
       {isValidId && customerQuery.data && (
@@ -189,4 +209,20 @@ function CustomerDetailContent({ id }: CustomerDetailPageProps): React.JSX.Eleme
       )}
     </div>
   )
+}
+
+/**
+ * Detect a 404 customer lookup without an unsafe cast.
+ *
+ * WHY: a NOT_FOUND error should render a distinct "customer not found"
+ * empty state with a back link, separate from the generic error banner
+ * reserved for transient failures (network, server) that retrying can fix.
+ * @param error Unknown TanStack query error
+ * @returns True when the error is a 404 NOT_FOUND AppError
+ */
+function isCustomerNotFound(error: unknown): boolean {
+  if (error === null || typeof error !== 'object') return false
+  if (!('kind' in error) || error.kind !== 'NOT_FOUND') return false
+  if (!('status' in error) || error.status !== 404) return false
+  return true
 }
