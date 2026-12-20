@@ -42,25 +42,39 @@ interface CustomerFormDialogProps {
   onClose: () => void
 }
 
-/** Narrow an unknown mutation error down to a 422 duplicate-email rejection.
+/**
+ * Read an AppError without unsafe casts.
+ *
+ * WHY: a VALIDATION error's `fieldErrors` should map directly onto the
+ * matching React Hook Form field via `setError`, instead of only surfacing
+ * a generic banner, matching the category and product form dialogs.
  * @param error Unknown TanStack mutation error
- * @returns True when the normalized error carries `kind: 'BUSINESS_RULE'`
+ * @returns Normalized app error or undefined
  */
-function isDuplicateEmailError(error: unknown): boolean {
-  return error !== null && typeof error === 'object' && 'kind' in error &&
-    (error as AppError).kind === 'BUSINESS_RULE'
-}
-
-/** Read a mutation error message.
- * @param error Unknown TanStack mutation error
- * @returns User-facing message
- */
-function readMutationError(error: unknown): string {
-  if (error !== null && typeof error === 'object' && 'message' in error &&
-    typeof error.message === 'string') {
-    return error.message
+function readAppError(error: unknown): AppError | undefined {
+  if (error === null || typeof error !== 'object') return undefined
+  if (!('message' in error) || typeof error.message !== 'string') return undefined
+  if (!('kind' in error) || typeof error.kind !== 'string') return undefined
+  if (!('status' in error) || typeof error.status !== 'number') return undefined
+  const validKinds: AppError['kind'][] = [
+    'VALIDATION', 'UNAUTHENTICATED', 'FORBIDDEN', 'NOT_FOUND',
+    'CONFLICT', 'BUSINESS_RULE', 'SERVER', 'NETWORK',
+  ]
+  const kind = validKinds.find((item) => item === error.kind)
+  if (!kind) return undefined
+  let fieldErrors: Record<string, string> | undefined
+  if ('fieldErrors' in error && error.fieldErrors && typeof error.fieldErrors === 'object') {
+    fieldErrors = {}
+    for (const [field, message] of Object.entries(error.fieldErrors)) {
+      if (typeof message === 'string') fieldErrors[field] = message
+    }
   }
-  return 'Unable to save the customer.'
+  return {
+    kind,
+    status: error.status,
+    message: error.message,
+    ...(fieldErrors ? { fieldErrors } : {}),
+  }
 }
 
 /** Render a customer create/edit form using RHF and Zod.
@@ -68,8 +82,10 @@ function readMutationError(error: unknown): string {
  * On a 422 duplicate-email rejection, the dialog surfaces the backend
  * message inline, flags the `email` field directly and keeps the dialog
  * open with every entered value intact so the user can correct just that
- * field -- the form is never reset and `onClose` is never called on error,
- * so the entered data stays exactly as typed.
+ * field. A 400 response carrying `fieldErrors` maps each entry onto its
+ * matching form field the same way. Either way the form is never reset and
+ * `onClose` is never called on error, so the entered data stays exactly as
+ * typed.
  *
  * @param props Dialog state and optional customer
  * @returns Controlled customer form dialog
@@ -106,11 +122,7 @@ export function CustomerFormDialog({
     }
     const handleError = (error: unknown): void => {
       if (useAuthStore.getState().token !== initiatingToken) return
-      const message = readMutationError(error)
-      setInlineError(message)
-      if (isDuplicateEmailError(error)) {
-        form.setError('email', { message })
-      }
+      applyMutationError(error)
     }
 
     if (customer) {
@@ -121,6 +133,35 @@ export function CustomerFormDialog({
       return
     }
     createMutation.mutate(request, { onSuccess: handleSuccess, onError: handleError })
+  }
+
+  /**
+   * Surface a mutation error as the inline banner and attach it to the
+   * matching form field: a 422 duplicate-email rejection always flags
+   * `email`, and a 400 response additionally maps any `fieldErrors` entry
+   * onto its own field so each renders next to the right input.
+   * @param error Unknown TanStack mutation error
+   * @returns Nothing
+   */
+  const applyMutationError = (error: unknown): void => {
+    const appError = readAppError(error)
+    if (!appError) {
+      setInlineError('Unable to save the customer.')
+      return
+    }
+    setInlineError(appError.message)
+    if (appError.kind === 'BUSINESS_RULE') {
+      form.setError('email', { message: appError.message })
+    }
+    if (appError.status === 400 && appError.fieldErrors) {
+      const fields: (keyof CustomerFormValues)[] = [
+        'first_name', 'last_name', 'telephone', 'email', 'address',
+      ]
+      for (const field of fields) {
+        const message = appError.fieldErrors[field]
+        if (message) form.setError(field, { message })
+      }
+    }
   }
 
   return (
