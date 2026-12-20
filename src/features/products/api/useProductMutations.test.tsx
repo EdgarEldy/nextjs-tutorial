@@ -126,4 +126,17 @@ describe('product mutations', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data?.value).toBe(10)
   })
+
+  it('surfaces a failed deletion as an error', async () => {
+    server.use(http.delete('*/api/v1/products/10', () => HttpResponse.json(
+      { success: false, message: 'Unable to delete this product', data: null, timestamp: '' },
+      { status: 500 },
+    )))
+
+    const { result } = renderHook(() => useDeleteProductMutation(), { wrapper })
+    result.current.mutate(10)
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(result.current.error).toMatchObject({ message: 'Unable to delete this product' })
+  })
 })
