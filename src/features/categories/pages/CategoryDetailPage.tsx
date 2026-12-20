@@ -123,11 +123,9 @@ function CategoryDetailContent({ id }: CategoryDetailPageProps): React.JSX.Eleme
 /**
  * Detect a 404 category lookup without an unsafe cast.
  *
- * WHY: react-tutorial's CategoryDetailPage treats a NOT_FOUND error as a
- * distinct "category not found" empty state with a back link, separate from
- * a generic error banner for transient failures (network, server). This
- * repo's version previously showed the same ErrorBanner for every failure,
- * including a legitimate 404 for a deleted or non-existent category.
+ * WHY: a NOT_FOUND error should render a distinct "category not found"
+ * empty state with a back link, separate from the generic error banner
+ * reserved for transient failures (network, server) that retrying can fix.
  * @param error Unknown TanStack query error
  * @returns True when the error is a 404 NOT_FOUND AppError
  */
