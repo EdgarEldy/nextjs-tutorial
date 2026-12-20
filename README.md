@@ -971,29 +971,29 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/orders/types/index.ts`
-- [ ] Create `src/features/orders/api/cart.service.ts`
-- [ ] Create `src/features/orders/api/orders.service.ts`
-- [ ] Use `api` for every cart and order endpoint
-- [ ] Create `src/features/orders/api/useCart.ts`
-- [ ] Create `src/features/orders/api/useOrders.ts`
-- [ ] Create `src/features/orders/api/useOrderMutations.ts`
-- [ ] Create `src/features/orders/dialogs/OrderFormDialog.tsx`
-- [ ] Create `src/app/(dashboard)/orders/page.tsx`
-- [ ] Create `src/features/orders/pages/OrdersPage.tsx`
-- [ ] Create `src/app/(dashboard)/orders/[id]/page.tsx`
-- [ ] Create `src/features/orders/pages/OrderDetailPage.tsx`
-- [ ] Implement flat paginated order list
-- [ ] Implement customer and product filters limited to the loaded page; label their scope
-- [ ] Implement cart add/remove in create mode
-- [ ] Checkout with `POST /orders` and no request body
-- [ ] Label cart `total` clearly as an estimate
-- [ ] Display server `total_amount` after checkout
-- [ ] Implement direct PUT edit mode without cart
-- [ ] Implement status updates for PENDING, CONFIRMED and CANCELLED
-- [ ] Load all customer and product options across pages and display loading failures
-- [ ] Validate quantity as a positive integer
-- [ ] Tests: cart, checkout, edit, status, filters and server totals
+- [x] Create `src/features/orders/types/index.ts`
+- [x] Create `src/features/orders/api/cart.service.ts`
+- [x] Create `src/features/orders/api/orders.service.ts`
+- [x] Use `api` for every cart and order endpoint
+- [x] Create `src/features/orders/api/useCart.ts`
+- [x] Create `src/features/orders/api/useOrders.ts`
+- [x] Create `src/features/orders/api/useOrderMutations.ts`
+- [x] Create `src/features/orders/dialogs/OrderFormDialog.tsx`
+- [x] Create `src/app/(dashboard)/orders/page.tsx`
+- [x] Create `src/features/orders/pages/OrdersPage.tsx`
+- [x] Create `src/app/(dashboard)/orders/[id]/page.tsx`
+- [x] Create `src/features/orders/pages/OrderDetailPage.tsx`
+- [x] Implement flat paginated order list
+- [x] Implement customer and product filters limited to the loaded page; label their scope
+- [x] Implement cart add/remove in create mode
+- [x] Checkout with `POST /orders` and no request body
+- [x] Label cart `total` clearly as an estimate
+- [x] Display server `total_amount` after checkout
+- [x] Implement direct PUT edit mode without cart
+- [x] Implement status updates for PENDING, CONFIRMED and CANCELLED
+- [x] Load all customer and product options across pages and display loading failures
+- [x] Validate quantity as a positive integer
+- [x] Tests: cart, checkout, edit, status, filters and server totals
 
 ---
 
