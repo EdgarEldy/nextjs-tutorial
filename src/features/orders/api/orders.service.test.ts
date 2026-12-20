@@ -107,4 +107,14 @@ describe('orders service', () => {
     localStorage.setItem('token', 'test-token')
     await expect(deleteOrder(1)).resolves.toBeUndefined()
   })
+
+  it('normalizes a 404 for a missing order into a NOT_FOUND AppError', async () => {
+    server.use(http.get('*/api/v1/orders/999', () => HttpResponse.json(
+      { success: false, message: 'Order not found', data: null, timestamp: '' },
+      { status: 404 },
+    )))
+
+    localStorage.setItem('token', 'test-token')
+    await expect(getOrder(999)).rejects.toMatchObject({ kind: 'NOT_FOUND', status: 404, message: 'Order not found' })
+  })
 })
