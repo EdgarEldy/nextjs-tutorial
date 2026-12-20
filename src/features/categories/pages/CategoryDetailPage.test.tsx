@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse, delay } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import CategoryDetailPage from './CategoryDetailPage'
@@ -48,6 +48,20 @@ function renderPage(id: string) {
 }
 
 describe('CategoryDetailPage', () => {
+  it('shows a loading state before the detail request resolves', async () => {
+    server.use(http.get('*/api/v1/categories/1', async () => {
+      await delay(50)
+      return HttpResponse.json(apiResponse({
+        id: 1, category_name: 'Electronics', created_at: '', updated_at: '', products: [],
+      }))
+    }))
+
+    renderPage('1')
+
+    expect(screen.getByRole('status', { name: 'Loading category' })).toBeInTheDocument()
+    expect(await screen.findByText('Electronics')).toBeInTheDocument()
+  })
+
   it('shows a not-found empty state for a non-numeric id without calling the API', async () => {
     renderPage('not-a-number')
 
