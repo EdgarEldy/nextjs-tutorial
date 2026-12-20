@@ -62,9 +62,11 @@ beforeEach(() => {
 })
 
 describe('CustomerDetailPage', () => {
-  it('rejects an invalid id without querying the backend', () => {
+  it('shows a not-found empty state for a non-numeric id without calling the API', () => {
     renderPage('not-a-number')
-    expect(screen.getByRole('alert')).toHaveTextContent('Invalid customer identifier.')
+    expect(screen.getByText('Customer not found')).toBeInTheDocument()
+    expect(screen.getByText('No customer exists for this link.')).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /Back to customers/ })[0]).toHaveAttribute('href', '/customers')
   })
 
   it('shows a loading state before the customer resolves', async () => {
@@ -82,7 +84,20 @@ describe('CustomerDetailPage', () => {
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
   })
 
-  it('shows an error banner with retry when the detail request fails', async () => {
+  it('shows a not-found empty state when the backend returns a 404', async () => {
+    server.use(http.get('*/api/v1/customers/1', () => HttpResponse.json(
+      { success: false, message: 'Customer not found', data: null, timestamp: '' },
+      { status: 404 },
+    )))
+
+    renderPage('1')
+
+    expect(await screen.findByText('Customer not found')).toBeInTheDocument()
+    expect(screen.getByText('This customer may have been removed.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+  })
+
+  it('shows an error banner with retry when the detail request fails for a non-404 reason', async () => {
     server.use(http.get('*/api/v1/customers/1', () => HttpResponse.json(
       { success: false, message: 'Unable to load this customer', data: null, timestamp: '' },
       { status: 500 },
