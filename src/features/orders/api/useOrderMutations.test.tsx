@@ -112,4 +112,17 @@ describe('order mutations', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data?.value).toBe(1)
   })
+
+  it('rejects checkout with a BUSINESS_RULE AppError for an empty cart', async () => {
+    server.use(http.post('*/api/v1/orders', () => HttpResponse.json(
+      { success: false, message: 'Cart is empty', data: { title: 'Business rule', status: 422, detail: 'Cart is empty', instance: '/api/v1/orders' }, timestamp: '' },
+      { status: 422 },
+    )))
+
+    const { result } = renderHook(() => useCheckoutOrderMutation(), { wrapper })
+    result.current.mutate()
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(result.current.error).toMatchObject({ kind: 'BUSINESS_RULE', message: 'Cart is empty' })
+  })
 })
