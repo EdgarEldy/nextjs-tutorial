@@ -48,9 +48,11 @@ beforeEach(() => {
 })
 
 describe('ProductDetailPage', () => {
-  it('rejects an invalid id without querying the backend', () => {
+  it('shows a not-found empty state for a non-numeric id without calling the API', () => {
     renderPage('not-a-number')
-    expect(screen.getByRole('alert')).toHaveTextContent('Invalid product identifier.')
+    expect(screen.getByText('Product not found')).toBeInTheDocument()
+    expect(screen.getByText('No product exists for this link.')).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /Back to products/ })[0]).toHaveAttribute('href', '/products')
   })
 
   it('shows a loading state before the product resolves', async () => {
@@ -68,7 +70,20 @@ describe('ProductDetailPage', () => {
     expect(await screen.findByText('Headphones')).toBeInTheDocument()
   })
 
-  it('shows an error banner with retry when the detail request fails', async () => {
+  it('shows a not-found empty state when the backend returns a 404', async () => {
+    server.use(http.get('*/api/v1/products/1', () => HttpResponse.json(
+      { success: false, message: 'Product not found', data: null, timestamp: '' },
+      { status: 404 },
+    )))
+
+    renderPage('1')
+
+    expect(await screen.findByText('Product not found')).toBeInTheDocument()
+    expect(screen.getByText('This product may have been removed.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+  })
+
+  it('shows an error banner with retry when the detail request fails for a non-404 reason', async () => {
     server.use(http.get('*/api/v1/products/1', () => HttpResponse.json(
       { success: false, message: 'Unable to load this product', data: null, timestamp: '' },
       { status: 500 },

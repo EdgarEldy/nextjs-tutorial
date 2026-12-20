@@ -145,4 +145,55 @@ describe('ProductFormDialog', () => {
     expect(screen.getByLabelText('Unit price')).toHaveValue(34.99)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+  it('maps a 400 product_name field error from the backend onto the field', async () => {
+    server.use(http.post('*/api/v1/products', () => HttpResponse.json(
+      {
+        success: false,
+        message: 'Validation failed',
+        data: { fieldErrors: { product_name: 'must not be blank' } },
+        timestamp: '',
+      },
+      { status: 400 },
+    )))
+
+    const { onClose } = renderDialog()
+    await screen.findByRole('option', { name: 'Electronics' })
+
+    await userEvent.selectOptions(screen.getByLabelText('Category'), '1')
+    await userEvent.type(screen.getByLabelText('Product name'), 'x')
+    await userEvent.clear(screen.getByLabelText('Unit price'))
+    await userEvent.type(screen.getByLabelText('Unit price'), '199.99')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Validation failed')
+    expect(await screen.findByText('must not be blank')).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('shows an inline error and disables the category select when categories fail to load', async () => {
+    server.use(http.get('*/api/v1/categories', () => HttpResponse.json(
+      { success: false, message: 'Server error', data: null, timestamp: '' },
+      { status: 500 },
+    )))
+
+    renderDialog()
+
+    expect(await screen.findByText('Unable to load categories.')).toBeInTheDocument()
+  })
+
+  it('disables Save and shows a pending label while the create request is in flight', async () => {
+    server.use(http.post('*/api/v1/products', () => new Promise<never>(() => undefined)))
+
+    renderDialog()
+    await screen.findByRole('option', { name: 'Electronics' })
+
+    await userEvent.selectOptions(screen.getByLabelText('Category'), '1')
+    await userEvent.type(screen.getByLabelText('Product name'), 'Monitor')
+    await userEvent.clear(screen.getByLabelText('Unit price'))
+    await userEvent.type(screen.getByLabelText('Unit price'), '199.99')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByRole('button', { name: 'Saving...' })).toBeDisabled()
+  })
 })

@@ -18,6 +18,7 @@ import {
   useUpdateCategoryMutation,
 } from '@/features/categories/api/useCategoryMutations'
 import type { CategoryResponse } from '@/features/categories/types'
+import type { AppError } from '@/types/api'
 import { useAuthStore } from '@/stores/auth.store'
 
 const categorySchema = z.object({
@@ -31,6 +32,41 @@ interface CategoryFormDialogProps {
   open: boolean
   category: CategoryResponse | null
   onClose: () => void
+}
+
+/**
+ * Read an AppError without unsafe casts.
+ *
+ * WHY: a VALIDATION error's `fieldErrors` should map directly onto the
+ * matching React Hook Form field via `setError`, instead of only surfacing
+ * a generic banner, matching this repo's own EditUserDialog convention.
+ * @param error Unknown TanStack mutation error
+ * @returns Normalized app error or undefined
+ */
+function readAppError(error: unknown): AppError | undefined {
+  if (error === null || typeof error !== 'object') return undefined
+  if (!('message' in error) || typeof error.message !== 'string') return undefined
+  if (!('kind' in error) || typeof error.kind !== 'string') return undefined
+  if (!('status' in error) || typeof error.status !== 'number') return undefined
+  const validKinds: AppError['kind'][] = [
+    'VALIDATION', 'UNAUTHENTICATED', 'FORBIDDEN', 'NOT_FOUND',
+    'CONFLICT', 'BUSINESS_RULE', 'SERVER', 'NETWORK',
+  ]
+  const kind = validKinds.find((item) => item === error.kind)
+  if (!kind) return undefined
+  let fieldErrors: Record<string, string> | undefined
+  if ('fieldErrors' in error && error.fieldErrors && typeof error.fieldErrors === 'object') {
+    fieldErrors = {}
+    for (const [field, message] of Object.entries(error.fieldErrors)) {
+      if (typeof message === 'string') fieldErrors[field] = message
+    }
+  }
+  return {
+    kind,
+    status: error.status,
+    message: error.message,
+    ...(fieldErrors ? { fieldErrors } : {}),
+  }
 }
 
 /** Render a category create/edit form using RHF and Zod.
@@ -61,7 +97,7 @@ export function CategoryFormDialog({
         },
         onError: (error) => {
           if (useAuthStore.getState().token === initiatingToken) {
-            setInlineError(readMutationError(error))
+            applyMutationError(error)
           }
         },
       })
@@ -73,10 +109,29 @@ export function CategoryFormDialog({
       },
       onError: (error) => {
         if (useAuthStore.getState().token === initiatingToken) {
-          setInlineError(readMutationError(error))
+          applyMutationError(error)
         }
       },
     })
+  }
+
+  /**
+   * Surface a mutation error as the inline banner and, when the backend
+   * returned a 400 `fieldErrors` entry for `category_name`, also attach it
+   * to the form field so it renders next to the input.
+   * @param error Unknown TanStack mutation error
+   * @returns Nothing
+   */
+  const applyMutationError = (error: unknown): void => {
+    const appError = readAppError(error)
+    if (!appError) {
+      setInlineError('Unable to save the category.')
+      return
+    }
+    setInlineError(appError.message)
+    if (appError.status === 400 && appError.fieldErrors?.category_name) {
+      form.setError('category_name', { message: appError.fieldErrors.category_name })
+    }
   }
 
   return (
@@ -116,16 +171,4 @@ export function CategoryFormDialog({
       </DialogContent>
     </Dialog>
   )
-}
-
-/** Read a mutation error message.
- * @param error Unknown TanStack mutation error
- * @returns User-facing message
- */
-function readMutationError(error: unknown): string {
-  if (error !== null && typeof error === 'object' && 'message' in error &&
-    typeof error.message === 'string') {
-    return error.message
-  }
-  return 'Unable to save the category.'
 }

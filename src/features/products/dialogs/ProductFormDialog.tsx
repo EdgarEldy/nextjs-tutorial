@@ -95,8 +95,7 @@ export function ProductFormDialog({
     }
     const handleError = (error: unknown): void => {
       if (useAuthStore.getState().token !== initiatingToken) return
-      setInlineError(readMutationError(error))
-      setIsConflict(isConflictError(error))
+      applyMutationError(error)
     }
 
     if (product) {
@@ -107,6 +106,34 @@ export function ProductFormDialog({
       return
     }
     createMutation.mutate(request, { onSuccess: handleSuccess, onError: handleError })
+  }
+
+  /**
+   * Surface a mutation error as the inline banner, flag a 409 conflict for
+   * the Reload action, and -- when the backend returned a 400 `fieldErrors`
+   * entry for one of this form's fields -- attach it to that field so it
+   * renders next to the input instead of only in the banner.
+   * @param error Unknown TanStack mutation error
+   * @returns Nothing
+   */
+  const applyMutationError = (error: unknown): void => {
+    const appError = readAppError(error)
+    if (!appError) {
+      setInlineError('Unable to save the product.')
+      setIsConflict(false)
+      return
+    }
+    setInlineError(appError.message)
+    setIsConflict(appError.kind === 'CONFLICT')
+    if (appError.status === 400 && appError.fieldErrors) {
+      const fields: (keyof ProductFormInput)[] = [
+        'category_id', 'product_name', 'unit_price', 'description',
+      ]
+      for (const field of fields) {
+        const message = appError.fieldErrors[field]
+        if (message) form.setError(field, { message })
+      }
+    }
   }
 
   /** Fetch the latest product data after a 409 conflict and reset the form
@@ -195,6 +222,7 @@ export function ProductFormDialog({
             <span>Unit price</span>
             <input
               type="number"
+              min="0"
               step="0.01"
               className="h-10 w-full rounded-md border border-input bg-background px-3"
               {...form.register('unit_price')}
@@ -227,23 +255,33 @@ export function ProductFormDialog({
   )
 }
 
-/** Read a mutation error message.
+/**
+ * Read an AppError without an unsafe cast.
  * @param error Unknown TanStack mutation error
- * @returns User-facing message
+ * @returns Normalized app error, or undefined when the shape does not match
  */
-function readMutationError(error: unknown): string {
-  if (error !== null && typeof error === 'object' && 'message' in error &&
-    typeof error.message === 'string') {
-    return error.message
+function readAppError(error: unknown): AppError | undefined {
+  if (error === null || typeof error !== 'object') return undefined
+  if (!('message' in error) || typeof error.message !== 'string') return undefined
+  if (!('kind' in error) || typeof error.kind !== 'string') return undefined
+  if (!('status' in error) || typeof error.status !== 'number') return undefined
+  const validKinds: AppError['kind'][] = [
+    'VALIDATION', 'UNAUTHENTICATED', 'FORBIDDEN', 'NOT_FOUND',
+    'CONFLICT', 'BUSINESS_RULE', 'SERVER', 'NETWORK',
+  ]
+  const kind = validKinds.find((item) => item === error.kind)
+  if (!kind) return undefined
+  let fieldErrors: Record<string, string> | undefined
+  if ('fieldErrors' in error && error.fieldErrors && typeof error.fieldErrors === 'object') {
+    fieldErrors = {}
+    for (const [field, message] of Object.entries(error.fieldErrors)) {
+      if (typeof message === 'string') fieldErrors[field] = message
+    }
   }
-  return 'Unable to save the product.'
-}
-
-/** Narrow an unknown mutation error down to a 409 conflict.
- * @param error Unknown TanStack mutation error
- * @returns True when the normalized error carries `kind: 'CONFLICT'`
- */
-function isConflictError(error: unknown): boolean {
-  return error !== null && typeof error === 'object' && 'kind' in error &&
-    (error as AppError).kind === 'CONFLICT'
+  return {
+    kind,
+    status: error.status,
+    message: error.message,
+    ...(fieldErrors ? { fieldErrors } : {}),
+  }
 }
