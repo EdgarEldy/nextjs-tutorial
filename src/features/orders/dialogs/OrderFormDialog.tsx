@@ -26,6 +26,7 @@ import { useCustomerOptions, useProductOptions } from '@/features/orders/api/use
 import type { CartItemResponse, OrderRequest, OrderResponse } from '@/features/orders/types'
 import { useAuthStore } from '@/stores/auth.store'
 import { formatMoney } from '@/lib/utils'
+import type { AppError } from '@/types/api'
 
 const addItemSchema = z.object({
   product_id: z.coerce.number().int().positive('Select a product'),
@@ -61,6 +62,39 @@ function readMutationError(error: unknown): string {
     return error.message
   }
   return 'Unable to complete the order action.'
+}
+
+/** Read an AppError without unsafe casts, mirroring the category, product
+ * and customer form dialogs' convention: a 400 response's `fieldErrors`
+ * should map onto the matching React Hook Form field instead of only
+ * surfacing a generic banner.
+ * @param error Unknown TanStack mutation error
+ * @returns Normalized app error or undefined
+ */
+function readAppError(error: unknown): AppError | undefined {
+  if (error === null || typeof error !== 'object') return undefined
+  if (!('message' in error) || typeof error.message !== 'string') return undefined
+  if (!('kind' in error) || typeof error.kind !== 'string') return undefined
+  if (!('status' in error) || typeof error.status !== 'number') return undefined
+  const validKinds: AppError['kind'][] = [
+    'VALIDATION', 'UNAUTHENTICATED', 'FORBIDDEN', 'NOT_FOUND',
+    'CONFLICT', 'BUSINESS_RULE', 'SERVER', 'NETWORK',
+  ]
+  const kind = validKinds.find((item) => item === error.kind)
+  if (!kind) return undefined
+  let fieldErrors: Record<string, string> | undefined
+  if ('fieldErrors' in error && error.fieldErrors && typeof error.fieldErrors === 'object') {
+    fieldErrors = {}
+    for (const [field, message] of Object.entries(error.fieldErrors)) {
+      if (typeof message === 'string') fieldErrors[field] = message
+    }
+  }
+  return {
+    kind,
+    status: error.status,
+    message: error.message,
+    ...(fieldErrors ? { fieldErrors } : {}),
+  }
 }
 
 /** Render the order create/edit dialog.
@@ -115,9 +149,32 @@ function EditOrderForm({ order, onClose }: { order: OrderResponse; onClose: () =
       },
       onError: (error) => {
         if (useAuthStore.getState().token !== initiatingToken) return
-        setInlineError(readMutationError(error))
+        applyEditError(error)
       },
     })
+  }
+
+  /**
+   * Surface an edit mutation error as the inline banner and, for a 400
+   * response, attach any matching `fieldErrors` entry onto its own
+   * `customer_id`, `product_id` or `quantity` field.
+   * @param error Unknown TanStack mutation error
+   * @returns Nothing
+   */
+  function applyEditError(error: unknown): void {
+    const appError = readAppError(error)
+    if (!appError) {
+      setInlineError('Unable to complete the order action.')
+      return
+    }
+    setInlineError(appError.message)
+    if (appError.status === 400 && appError.fieldErrors) {
+      const fields: (keyof EditOrderInput)[] = ['customer_id', 'product_id', 'quantity']
+      for (const field of fields) {
+        const message = appError.fieldErrors[field]
+        if (message) form.setError(field, { message })
+      }
+    }
   }
 
   return (
@@ -235,9 +292,32 @@ function CreateOrderFlow({ onClose }: { onClose: () => void }): React.JSX.Elemen
       },
       onError: (error) => {
         if (useAuthStore.getState().token !== initiatingToken) return
-        setInlineError(readMutationError(error))
+        applyAddItemError(error)
       },
     })
+  }
+
+  /**
+   * Surface an add-to-cart mutation error as the inline banner and, for a
+   * 400 response, attach any matching `fieldErrors` entry onto its own
+   * `product_id` or `quantity` field, keeping the create flow open.
+   * @param error Unknown TanStack mutation error
+   * @returns Nothing
+   */
+  function applyAddItemError(error: unknown): void {
+    const appError = readAppError(error)
+    if (!appError) {
+      setInlineError('Unable to complete the order action.')
+      return
+    }
+    setInlineError(appError.message)
+    if (appError.status === 400 && appError.fieldErrors) {
+      const fields: (keyof AddItemInput)[] = ['product_id', 'quantity']
+      for (const field of fields) {
+        const message = appError.fieldErrors[field]
+        if (message) addItemForm.setError(field, { message })
+      }
+    }
   }
 
   const onRemoveItem = (itemId: number): void => {
