@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import { HasRole } from '@/components/auth/HasRole'
@@ -50,7 +50,9 @@ function mutationErrorMessage(error: unknown): string {
  */
 function CustomersContent(): React.JSX.Element {
   const pagination = usePagination({ defaultSize: 10 })
+  const { resetPage } = pagination
   const [search, setSearch] = useState('')
+  const [searchInput, setSearchInput] = useState('')
   const deleteMutation = useDeleteCustomerMutation()
   const [formCustomer, setFormCustomer] = useState<CustomerResponse | null>(null)
   const [formOpen, setFormOpen] = useState(false)
@@ -64,10 +66,17 @@ function CustomersContent(): React.JSX.Element {
     ...(search.trim() ? { search } : {}),
   })
 
-  const updateSearch = (value: string): void => {
-    setSearch(value)
-    pagination.resetPage()
-  }
+  // Debounce the free-text name search so every keystroke does not fire its
+  // own request; the input updates local state only, and that value is
+  // committed to the actual filter (resetting pagination) 300ms after the
+  // user stops typing.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSearch(searchInput)
+      resetPage()
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [searchInput, resetPage])
 
   const openCreate = (): void => {
     setFormCustomer(null)
@@ -121,8 +130,8 @@ function CustomersContent(): React.JSX.Element {
           <span>Search by name</span>
           <input
             className="h-10 w-full rounded-md border border-input bg-background px-3"
-            value={search}
-            onChange={(event) => updateSearch(event.target.value)}
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Search customers..."
           />
         </label>
