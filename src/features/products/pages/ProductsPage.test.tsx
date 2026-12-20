@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse, delay } from 'msw'
 import { setupServer } from 'msw/node'
@@ -133,8 +133,7 @@ describe('ProductsPage', () => {
     expect(lastSearch?.has('maxPrice')).toBe(false)
 
     await userEvent.type(screen.getByLabelText('Filter by product name'), 'phone')
-    await screen.findByText('No products found')
-    expect(lastSearch?.get('productName')).toBe('phone')
+    await waitFor(() => expect(lastSearch?.get('productName')).toBe('phone'))
 
     await userEvent.selectOptions(screen.getByLabelText('Filter by category'), '1')
     await screen.findByText('No products found')
