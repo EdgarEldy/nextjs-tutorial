@@ -923,23 +923,23 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/products/types/index.ts`
-- [ ] Create `src/features/products/api/products.service.ts`
-- [ ] Use `publicApi` for product list and detail reads
-- [ ] Create `src/features/products/api/useProducts.ts`
-- [ ] Create `src/features/products/api/useProductMutations.ts`
-- [ ] Create `src/features/products/dialogs/ProductFormDialog.tsx`
-- [ ] Create `src/app/(dashboard)/products/page.tsx`
-- [ ] Create `src/features/products/pages/ProductsPage.tsx`
-- [ ] Create `src/app/(dashboard)/products/[id]/page.tsx`
-- [ ] Create `src/features/products/pages/ProductDetailPage.tsx`
-- [ ] Implement category, name, minimum-price and maximum-price filters
-- [ ] Omit empty filters before sending Axios params
-- [ ] Load all category options across pages and display loading failures
-- [ ] Display `unit_price` with `formatMoney`
-- [ ] Handle 409 update conflicts with Reload
-- [ ] Display product status, images and primary image
-- [ ] Tests: filters, omitted params, validation and 409 handling
+- [x] Create `src/features/products/types/index.ts`
+- [x] Create `src/features/products/api/products.service.ts`
+- [x] Use `publicApi` for product list and detail reads
+- [x] Create `src/features/products/api/useProducts.ts`
+- [x] Create `src/features/products/api/useProductMutations.ts`
+- [x] Create `src/features/products/dialogs/ProductFormDialog.tsx`
+- [x] Create `src/app/(dashboard)/products/page.tsx`
+- [x] Create `src/features/products/pages/ProductsPage.tsx`
+- [x] Create `src/app/(dashboard)/products/[id]/page.tsx`
+- [x] Create `src/features/products/pages/ProductDetailPage.tsx`
+- [x] Implement category, name, minimum-price and maximum-price filters
+- [x] Omit empty filters before sending Axios params
+- [x] Load all category options across pages and display loading failures
+- [x] Display `unit_price` with `formatMoney`
+- [x] Handle 409 update conflicts with Reload
+- [x] Display product status, images and primary image
+- [x] Tests: filters, omitted params, validation and 409 handling
 
 ---
 
