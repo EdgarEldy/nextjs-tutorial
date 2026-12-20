@@ -9,6 +9,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/button'
 import { useCategory } from '@/features/categories/api/useCategories'
+import { formatMoney } from '@/lib/utils'
 
 /** Props for CategoryDetailPage. */
 interface CategoryDetailPageProps {
@@ -38,6 +39,15 @@ function CategoryDetailContent({ id }: CategoryDetailPageProps): React.JSX.Eleme
   const categoryId = Number(id)
   const isValidId = Number.isInteger(categoryId) && categoryId > 0
   const categoryQuery = useCategory(categoryId)
+  const notFound = isCategoryNotFound(categoryQuery.error)
+
+  const backAction = (
+    <Button asChild size="sm" variant="outline">
+      <Link href="/categories">
+        <ArrowLeft /> Back to categories
+      </Link>
+    </Button>
+  )
 
   return (
     <div>
@@ -48,10 +58,21 @@ function CategoryDetailContent({ id }: CategoryDetailPageProps): React.JSX.Eleme
       </Button>
 
       {!isValidId && (
-        <ErrorBanner error={{ kind: 'NOT_FOUND', status: 404, message: 'Invalid category identifier.' }} />
+        <EmptyState
+          title="Category not found"
+          description="No category exists for this link."
+          action={backAction}
+        />
       )}
       {isValidId && categoryQuery.isPending && <LoadingSpinner label="Loading category" />}
-      {isValidId && categoryQuery.isError && (
+      {isValidId && categoryQuery.isError && notFound && (
+        <EmptyState
+          title="Category not found"
+          description="This category may have been removed."
+          action={backAction}
+        />
+      )}
+      {isValidId && categoryQuery.isError && !notFound && (
         <ErrorBanner error={categoryQuery.error} onRetry={() => void categoryQuery.refetch()} />
       )}
       {isValidId && categoryQuery.data && (
@@ -81,7 +102,7 @@ function CategoryDetailContent({ id }: CategoryDetailPageProps): React.JSX.Eleme
                   {categoryQuery.data.products.map((product) => (
                     <tr key={product.id} className="border-b last:border-b-0">
                       <td className="px-4 py-3 font-medium">{product.product_name}</td>
-                      <td className="px-4 py-3">{product.unit_price.toFixed(2)}</td>
+                      <td className="px-4 py-3">{formatMoney(product.unit_price)}</td>
                       <td className="px-4 py-3">
                         <span className={product.active ? 'text-emerald-600' : 'text-muted-foreground'}>
                           {product.active ? 'Active' : 'Inactive'}
@@ -97,4 +118,22 @@ function CategoryDetailContent({ id }: CategoryDetailPageProps): React.JSX.Eleme
       )}
     </div>
   )
+}
+
+/**
+ * Detect a 404 category lookup without an unsafe cast.
+ *
+ * WHY: react-tutorial's CategoryDetailPage treats a NOT_FOUND error as a
+ * distinct "category not found" empty state with a back link, separate from
+ * a generic error banner for transient failures (network, server). This
+ * repo's version previously showed the same ErrorBanner for every failure,
+ * including a legitimate 404 for a deleted or non-existent category.
+ * @param error Unknown TanStack query error
+ * @returns True when the error is a 404 NOT_FOUND AppError
+ */
+function isCategoryNotFound(error: unknown): boolean {
+  if (error === null || typeof error !== 'object') return false
+  if (!('kind' in error) || error.kind !== 'NOT_FOUND') return false
+  if (!('status' in error) || error.status !== 404) return false
+  return true
 }

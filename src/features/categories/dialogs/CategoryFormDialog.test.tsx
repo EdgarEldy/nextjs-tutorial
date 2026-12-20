@@ -91,4 +91,24 @@ describe('CategoryFormDialog', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Category name already exists')
     expect(onClose).not.toHaveBeenCalled()
   })
+
+  it('maps a 400 category_name field error from the backend onto the field', async () => {
+    server.use(http.post('*/api/v1/categories', () => HttpResponse.json(
+      {
+        success: false,
+        message: 'Validation failed',
+        data: { fieldErrors: { category_name: 'must not be blank' } },
+        timestamp: '',
+      },
+      { status: 400 },
+    )))
+
+    const { onClose } = renderDialog()
+    await userEvent.type(screen.getByLabelText('Category name'), 'x')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Validation failed')
+    expect(await screen.findByText('must not be blank')).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+  })
 })
