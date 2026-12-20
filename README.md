@@ -810,38 +810,38 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Initialize Next.js App Router with TypeScript, Tailwind CSS and shadcn/ui
-- [ ] Configure `dev`, `start`, `lint`, `test` and `build` scripts in `package.json`
-- [ ] Configure the `@/*` path alias and API rewrite to `localhost:8080`
-- [ ] Create `src/app/layout.tsx` with metadata and application providers
-- [ ] Create `src/app/globals.css` with the indigo ShopAdmin theme
-- [ ] Create `src/types/api.ts` with `ApiResponse`, `PageResponse`, `ProblemDetail` and `AppError`
-- [ ] Create `src/lib/jwt.ts` to decode JWT claims without signature verification
-- [ ] Create `src/lib/errorMapper.ts` for 400, 401, 403, 404, 409, 422, 5xx and network errors
-- [ ] Create `src/lib/axios.ts` with authenticated `api` and public `publicApi` instances
-- [ ] Add the Bearer token request interceptor to `api`
-- [ ] Add the AppError response interceptor to both Axios instances
-- [ ] Create `src/lib/queryClient.ts` and `src/providers/AppProviders.tsx`
-- [ ] Create `src/stores/auth.store.ts` with Zustand
-- [ ] Implement `setToken`, `clearToken`, `isAuthenticated`, `isAdmin`, `roles` and `permissions`
-- [ ] Create `src/hooks/useAuth.ts`
-- [ ] Create `src/hooks/useHasRole.ts`
-- [ ] Create `src/hooks/useHasPermission.ts`
-- [ ] Create `src/hooks/usePagination.ts`
-- [ ] Create `src/components/auth/ProtectedRoute.tsx`
-- [ ] Create `src/components/auth/RoleRoute.tsx`
-- [ ] Create `src/components/auth/HasRole.tsx`
-- [ ] Create `src/components/auth/HasPermission.tsx`
-- [ ] Create `src/components/layout/Shell.tsx`
-- [ ] Create `src/components/layout/NotFound.tsx`
-- [ ] Create `src/components/ui/PageHeader.tsx`
-- [ ] Create `src/components/ui/LoadingSpinner.tsx`
-- [ ] Create `src/components/ui/ErrorBanner.tsx`
-- [ ] Create `src/components/ui/EmptyState.tsx`
-- [ ] Create `src/components/ui/ConfirmDialog.tsx`
-- [ ] Create `(auth)` and `(dashboard)` route groups
-- [ ] Create route loading, error and not-found UI
-- [ ] Tests: JWT, error mapping, Axios instances, auth store and guards; verify cache isolation and stale 401 handling across session changes
+- [x] Initialize Next.js App Router with TypeScript, Tailwind CSS and shadcn/ui
+- [x] Configure `dev`, `start`, `lint`, `test` and `build` scripts in `package.json`
+- [x] Configure the `@/*` path alias and API rewrite to `localhost:8080`
+- [x] Create `src/app/layout.tsx` with metadata and application providers
+- [x] Create `src/app/globals.css` with the indigo ShopAdmin theme
+- [x] Create `src/types/api.ts` with `ApiResponse`, `PageResponse`, `ProblemDetail` and `AppError`
+- [x] Create `src/lib/jwt.ts` to decode JWT claims without signature verification
+- [x] Create `src/lib/errorMapper.ts` for 400, 401, 403, 404, 409, 422, 5xx and network errors
+- [x] Create `src/lib/axios.ts` with authenticated `api` and public `publicApi` instances
+- [x] Add the Bearer token request interceptor to `api`
+- [x] Add the AppError response interceptor to both Axios instances
+- [x] Create `src/lib/queryClient.ts` and `src/providers/AppProviders.tsx`
+- [x] Create `src/stores/auth.store.ts` with Zustand
+- [x] Implement `setToken`, `clearToken`, `isAuthenticated`, `isAdmin`, `roles` and `permissions`
+- [x] Create `src/hooks/useAuth.ts`
+- [x] Create `src/hooks/useHasRole.ts`
+- [x] Create `src/hooks/useHasPermission.ts`
+- [x] Create `src/hooks/usePagination.ts`
+- [x] Create `src/components/auth/ProtectedRoute.tsx`
+- [x] Create `src/components/auth/RoleRoute.tsx`
+- [x] Create `src/components/auth/HasRole.tsx`
+- [x] Create `src/components/auth/HasPermission.tsx`
+- [x] Create `src/components/layout/Shell.tsx`
+- [x] Create `src/components/layout/NotFound.tsx`
+- [x] Create `src/components/ui/PageHeader.tsx`
+- [x] Create `src/components/ui/LoadingSpinner.tsx`
+- [x] Create `src/components/ui/ErrorBanner.tsx`
+- [x] Create `src/components/ui/EmptyState.tsx`
+- [x] Create `src/components/ui/ConfirmDialog.tsx`
+- [x] Create `(auth)` and `(dashboard)` route groups
+- [x] Create route loading, error and not-found UI
+- [x] Tests: JWT, error mapping, Axios instances, auth store and guards; verify cache isolation and stale 401 handling across session changes
 
 ---
 
@@ -849,27 +849,27 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/auth/types/index.ts`
-- [ ] Create `src/features/auth/api/auth.service.ts`
-- [ ] Implement login, register, activate, forgot-password and reset-password calls
-- [ ] Implement logout and current-user calls
-- [ ] Create `src/features/auth/api/useAuthMutations.ts`
-- [ ] Create `src/app/(auth)/login/page.tsx`
-- [ ] Create `src/app/(auth)/register/page.tsx`
-- [ ] Create `src/app/(auth)/activate-account/page.tsx`
-- [ ] Create `src/app/(auth)/forgot-password/page.tsx`
-- [ ] Create `src/app/(auth)/reset-password/page.tsx`
-- [ ] Create `src/app/(dashboard)/profile/page.tsx`
-- [ ] Create login form with React Hook Form and Zod
-- [ ] Show login 401 errors inline without clearing the session
-- [ ] Redirect successful login to the return URL or Dashboard
-- [ ] Create register form and navigate to activation after success
-- [ ] Map activation 400 and 422 errors inline
-- [ ] Create neutral forgot-password confirmation behavior
-- [ ] Read reset token from the query string
-- [ ] Create profile view for authenticated users and an ADMIN-only username/email edit dialog
-- [ ] Start a bounded backend logout request and clear the local session immediately, even if it fails
-- [ ] Tests: login, register, activation, password reset, ADMIN-only profile editing, session restore and late query/mutation responses after session replacement
+- [x] Create `src/features/auth/types/index.ts`
+- [x] Create `src/features/auth/api/auth.service.ts`
+- [x] Implement login, register, activate, forgot-password and reset-password calls
+- [x] Implement logout and current-user calls
+- [x] Create `src/features/auth/api/useAuthMutations.ts`
+- [x] Create `src/app/(auth)/login/page.tsx`
+- [x] Create `src/app/(auth)/register/page.tsx`
+- [x] Create `src/app/(auth)/activate-account/page.tsx`
+- [x] Create `src/app/(auth)/forgot-password/page.tsx`
+- [x] Create `src/app/(auth)/reset-password/page.tsx`
+- [x] Create `src/app/(dashboard)/profile/page.tsx`
+- [x] Create login form with React Hook Form and Zod
+- [x] Show login 401 errors inline without clearing the session
+- [x] Redirect successful login to the return URL or Dashboard
+- [x] Create register form and navigate to activation after success
+- [x] Map activation 400 and 422 errors inline
+- [x] Create neutral forgot-password confirmation behavior
+- [x] Read reset token from the query string
+- [x] Create profile view for authenticated users and an ADMIN-only username/email edit dialog
+- [x] Start a bounded backend logout request and clear the local session immediately, even if it fails
+- [x] Tests: login, register, activation, password reset, ADMIN-only profile editing, session restore and late query/mutation responses after session replacement
 
 ---
 
@@ -877,23 +877,23 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/users/types/index.ts`
-- [ ] Create `src/features/users/api/users.service.ts`
-- [ ] Create `src/features/users/api/useUsers.ts`
-- [ ] Create `src/features/users/api/useUserMutations.ts`
-- [ ] Create `src/app/(dashboard)/users/page.tsx`
-- [ ] Create `src/features/users/pages/UsersPage.tsx`
-- [ ] Create `src/features/users/dialogs/EditUserDialog.tsx`
-- [ ] Create `src/features/users/dialogs/ManageRolesDialog.tsx`
-- [ ] Disable lock and delete actions on the current account
-- [ ] Implement lock, unlock and delete mutations
-- [ ] Implement the role add/remove diff in one PATCH request
-- [ ] Create role types, service, hooks and page
-- [ ] Create role form and manage-permissions dialogs
-- [ ] Create permission types, service, hooks, page and form dialog
-- [ ] Protect administration routes with `RoleRoute role="ADMIN"`
-- [ ] Show 422 role and permission deletion errors inline
-- [ ] Tests: own-account protection, role diff, permission diff and 422 states
+- [x] Create `src/features/users/types/index.ts`
+- [x] Create `src/features/users/api/users.service.ts`
+- [x] Create `src/features/users/api/useUsers.ts`
+- [x] Create `src/features/users/api/useUserMutations.ts`
+- [x] Create `src/app/(dashboard)/users/page.tsx`
+- [x] Create `src/features/users/pages/UsersPage.tsx`
+- [x] Create `src/features/users/dialogs/EditUserDialog.tsx`
+- [x] Create `src/features/users/dialogs/ManageRolesDialog.tsx`
+- [x] Disable lock and delete actions on the current account
+- [x] Implement lock, unlock and delete mutations
+- [x] Implement the role add/remove diff in one PATCH request
+- [x] Create role types, service, hooks and page
+- [x] Create role form and manage-permissions dialogs
+- [x] Create permission types, service, hooks, page and form dialog
+- [x] Protect administration routes with `RoleRoute role="ADMIN"`
+- [x] Show 422 role and permission deletion errors inline
+- [x] Tests: own-account protection, role diff, permission diff and 422 states
 
 ---
 
@@ -901,21 +901,21 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/categories/types/index.ts`
-- [ ] Create `src/features/categories/api/categories.service.ts`
-- [ ] Use `publicApi` for list and detail reads
-- [ ] Create `src/features/categories/api/useCategories.ts`
-- [ ] Create `src/features/categories/api/useCategoryMutations.ts`
-- [ ] Use `api` for create, update and delete mutations
-- [ ] Create `src/features/categories/dialogs/CategoryFormDialog.tsx`
-- [ ] Create `src/app/(dashboard)/categories/page.tsx`
-- [ ] Create `src/features/categories/pages/CategoriesPage.tsx`
-- [ ] Create `src/app/(dashboard)/categories/[id]/page.tsx`
-- [ ] Create `src/features/categories/pages/CategoryDetailPage.tsx`
-- [ ] Implement paginated table and kebab actions
-- [ ] Show 422 delete errors in a toast and keep the row visible
-- [ ] Expose categories to the product dialog
-- [ ] Tests: list states, detail, validation and delete rejection
+- [x] Create `src/features/categories/types/index.ts`
+- [x] Create `src/features/categories/api/categories.service.ts`
+- [x] Use `publicApi` for list and detail reads
+- [x] Create `src/features/categories/api/useCategories.ts`
+- [x] Create `src/features/categories/api/useCategoryMutations.ts`
+- [x] Use `api` for create, update and delete mutations
+- [x] Create `src/features/categories/dialogs/CategoryFormDialog.tsx`
+- [x] Create `src/app/(dashboard)/categories/page.tsx`
+- [x] Create `src/features/categories/pages/CategoriesPage.tsx`
+- [x] Create `src/app/(dashboard)/categories/[id]/page.tsx`
+- [x] Create `src/features/categories/pages/CategoryDetailPage.tsx`
+- [x] Implement paginated table and row actions
+- [x] Show 422 delete errors inline and keep the row visible
+- [x] Expose categories to the product dialog
+- [x] Tests: list states, detail, validation and delete rejection
 
 ---
 
@@ -923,23 +923,23 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/products/types/index.ts`
-- [ ] Create `src/features/products/api/products.service.ts`
-- [ ] Use `publicApi` for product list and detail reads
-- [ ] Create `src/features/products/api/useProducts.ts`
-- [ ] Create `src/features/products/api/useProductMutations.ts`
-- [ ] Create `src/features/products/dialogs/ProductFormDialog.tsx`
-- [ ] Create `src/app/(dashboard)/products/page.tsx`
-- [ ] Create `src/features/products/pages/ProductsPage.tsx`
-- [ ] Create `src/app/(dashboard)/products/[id]/page.tsx`
-- [ ] Create `src/features/products/pages/ProductDetailPage.tsx`
-- [ ] Implement category, name, minimum-price and maximum-price filters
-- [ ] Omit empty filters before sending Axios params
-- [ ] Load all category options across pages and display loading failures
-- [ ] Display `unit_price` with `formatMoney`
-- [ ] Handle 409 update conflicts with Reload
-- [ ] Display product status, images and primary image
-- [ ] Tests: filters, omitted params, validation and 409 handling
+- [x] Create `src/features/products/types/index.ts`
+- [x] Create `src/features/products/api/products.service.ts`
+- [x] Use `publicApi` for product list and detail reads
+- [x] Create `src/features/products/api/useProducts.ts`
+- [x] Create `src/features/products/api/useProductMutations.ts`
+- [x] Create `src/features/products/dialogs/ProductFormDialog.tsx`
+- [x] Create `src/app/(dashboard)/products/page.tsx`
+- [x] Create `src/features/products/pages/ProductsPage.tsx`
+- [x] Create `src/app/(dashboard)/products/[id]/page.tsx`
+- [x] Create `src/features/products/pages/ProductDetailPage.tsx`
+- [x] Implement category, name, minimum-price and maximum-price filters
+- [x] Omit empty filters before sending Axios params
+- [x] Load all category options across pages and display loading failures
+- [x] Display `unit_price` with `formatMoney`
+- [x] Handle 409 update conflicts with Reload
+- [x] Display product status, images and primary image
+- [x] Tests: filters, omitted params, validation and 409 handling
 
 ---
 
@@ -947,23 +947,23 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/customers/types/index.ts`
-- [ ] Create `src/features/customers/api/customers.service.ts`
-- [ ] Use `api` for every customer endpoint
-- [ ] Create `src/features/customers/api/useCustomers.ts`
-- [ ] Create `src/features/customers/api/useCustomerMutations.ts`
-- [ ] Create `src/features/customers/dialogs/CustomerFormDialog.tsx`
-- [ ] Create `src/app/(dashboard)/customers/page.tsx`
-- [ ] Create `src/features/customers/pages/CustomersPage.tsx`
-- [ ] Create `src/app/(dashboard)/customers/[id]/page.tsx`
-- [ ] Create `src/features/customers/pages/CustomerDetailPage.tsx`
-- [ ] Implement paginated name search
-- [ ] Render customer information and server `total`
-- [ ] Render products as one row per order keyed by `order_id`
-- [ ] Load paginated order history with `GET /customers/{id}/orders`
-- [ ] Validate telephone with `^\+?[0-9()\-\s]{7,20}$`
-- [ ] Keep the dialog open on duplicate-email 422
-- [ ] Tests: list, detail, order history, telephone and 422
+- [x] Create `src/features/customers/types/index.ts`
+- [x] Create `src/features/customers/api/customers.service.ts`
+- [x] Use `api` for every customer endpoint
+- [x] Create `src/features/customers/api/useCustomers.ts`
+- [x] Create `src/features/customers/api/useCustomerMutations.ts`
+- [x] Create `src/features/customers/dialogs/CustomerFormDialog.tsx`
+- [x] Create `src/app/(dashboard)/customers/page.tsx`
+- [x] Create `src/features/customers/pages/CustomersPage.tsx`
+- [x] Create `src/app/(dashboard)/customers/[id]/page.tsx`
+- [x] Create `src/features/customers/pages/CustomerDetailPage.tsx`
+- [x] Implement paginated name search
+- [x] Render customer information and server `total`
+- [x] Render products as one row per order keyed by `order_id`
+- [x] Load paginated order history with `GET /customers/{id}/orders`
+- [x] Validate telephone with `^\+?[0-9()\-\s]{7,20}$`
+- [x] Keep the dialog open on duplicate-email 422
+- [x] Tests: list, detail, order history, telephone and 422
 
 ---
 
@@ -971,29 +971,29 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/orders/types/index.ts`
-- [ ] Create `src/features/orders/api/cart.service.ts`
-- [ ] Create `src/features/orders/api/orders.service.ts`
-- [ ] Use `api` for every cart and order endpoint
-- [ ] Create `src/features/orders/api/useCart.ts`
-- [ ] Create `src/features/orders/api/useOrders.ts`
-- [ ] Create `src/features/orders/api/useOrderMutations.ts`
-- [ ] Create `src/features/orders/dialogs/OrderFormDialog.tsx`
-- [ ] Create `src/app/(dashboard)/orders/page.tsx`
-- [ ] Create `src/features/orders/pages/OrdersPage.tsx`
-- [ ] Create `src/app/(dashboard)/orders/[id]/page.tsx`
-- [ ] Create `src/features/orders/pages/OrderDetailPage.tsx`
-- [ ] Implement flat paginated order list
-- [ ] Implement customer and product filters limited to the loaded page; label their scope
-- [ ] Implement cart add/remove in create mode
-- [ ] Checkout with `POST /orders` and no request body
-- [ ] Label cart `total` clearly as an estimate
-- [ ] Display server `total_amount` after checkout
-- [ ] Implement direct PUT edit mode without cart
-- [ ] Implement status updates for PENDING, CONFIRMED and CANCELLED
-- [ ] Load all customer and product options across pages and display loading failures
-- [ ] Validate quantity as a positive integer
-- [ ] Tests: cart, checkout, edit, status, filters and server totals
+- [x] Create `src/features/orders/types/index.ts`
+- [x] Create `src/features/orders/api/cart.service.ts`
+- [x] Create `src/features/orders/api/orders.service.ts`
+- [x] Use `api` for every cart and order endpoint
+- [x] Create `src/features/orders/api/useCart.ts`
+- [x] Create `src/features/orders/api/useOrders.ts`
+- [x] Create `src/features/orders/api/useOrderMutations.ts`
+- [x] Create `src/features/orders/dialogs/OrderFormDialog.tsx`
+- [x] Create `src/app/(dashboard)/orders/page.tsx`
+- [x] Create `src/features/orders/pages/OrdersPage.tsx`
+- [x] Create `src/app/(dashboard)/orders/[id]/page.tsx`
+- [x] Create `src/features/orders/pages/OrderDetailPage.tsx`
+- [x] Implement flat paginated order list
+- [x] Implement customer and product filters limited to the loaded page; label their scope
+- [x] Implement cart add/remove in create mode
+- [x] Checkout with `POST /orders` and no request body
+- [x] Label cart `total` clearly as an estimate
+- [x] Display server `total_amount` after checkout
+- [x] Implement direct PUT edit mode without cart
+- [x] Implement status updates for PENDING, CONFIRMED and CANCELLED
+- [x] Load all customer and product options across pages and display loading failures
+- [x] Validate quantity as a positive integer
+- [x] Tests: cart, checkout, edit, status, filters and server totals
 
 ---
 
