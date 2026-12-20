@@ -65,6 +65,17 @@ describe('useCart', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data?.total).toBe(19.98)
   })
+
+  it('surfaces a cart request failure', async () => {
+    server.use(http.get('*/api/v1/cart', () => HttpResponse.json(
+      { success: false, message: 'Server error', data: null, timestamp: '' },
+      { status: 500 },
+    )))
+
+    const { result } = renderHook(() => useCart(), { wrapper })
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+  })
 })
 
 describe('cart mutations', () => {
