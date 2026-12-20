@@ -947,23 +947,23 @@ configured backend and explicitly isolated test data, never shared or production
 
 ### Tasks
 
-- [ ] Create `src/features/customers/types/index.ts`
-- [ ] Create `src/features/customers/api/customers.service.ts`
-- [ ] Use `api` for every customer endpoint
-- [ ] Create `src/features/customers/api/useCustomers.ts`
-- [ ] Create `src/features/customers/api/useCustomerMutations.ts`
-- [ ] Create `src/features/customers/dialogs/CustomerFormDialog.tsx`
-- [ ] Create `src/app/(dashboard)/customers/page.tsx`
-- [ ] Create `src/features/customers/pages/CustomersPage.tsx`
-- [ ] Create `src/app/(dashboard)/customers/[id]/page.tsx`
-- [ ] Create `src/features/customers/pages/CustomerDetailPage.tsx`
-- [ ] Implement paginated name search
-- [ ] Render customer information and server `total`
-- [ ] Render products as one row per order keyed by `order_id`
-- [ ] Load paginated order history with `GET /customers/{id}/orders`
-- [ ] Validate telephone with `^\+?[0-9()\-\s]{7,20}$`
-- [ ] Keep the dialog open on duplicate-email 422
-- [ ] Tests: list, detail, order history, telephone and 422
+- [x] Create `src/features/customers/types/index.ts`
+- [x] Create `src/features/customers/api/customers.service.ts`
+- [x] Use `api` for every customer endpoint
+- [x] Create `src/features/customers/api/useCustomers.ts`
+- [x] Create `src/features/customers/api/useCustomerMutations.ts`
+- [x] Create `src/features/customers/dialogs/CustomerFormDialog.tsx`
+- [x] Create `src/app/(dashboard)/customers/page.tsx`
+- [x] Create `src/features/customers/pages/CustomersPage.tsx`
+- [x] Create `src/app/(dashboard)/customers/[id]/page.tsx`
+- [x] Create `src/features/customers/pages/CustomerDetailPage.tsx`
+- [x] Implement paginated name search
+- [x] Render customer information and server `total`
+- [x] Render products as one row per order keyed by `order_id`
+- [x] Load paginated order history with `GET /customers/{id}/orders`
+- [x] Validate telephone with `^\+?[0-9()\-\s]{7,20}$`
+- [x] Keep the dialog open on duplicate-email 422
+- [x] Tests: list, detail, order history, telephone and 422
 
 ---
 
