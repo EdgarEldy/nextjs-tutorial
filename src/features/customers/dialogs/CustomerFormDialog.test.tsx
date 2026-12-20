@@ -131,4 +131,33 @@ describe('CustomerFormDialog', () => {
     expect(emailInput).toHaveValue('ada@example.com')
     expect(addressInput).toHaveValue('1 Analytical Engine Way')
   })
+
+  it('maps a 400 fieldErrors response onto the matching telephone and address fields', async () => {
+    server.use(http.post('*/api/v1/customers', () => HttpResponse.json(
+      {
+        success: false,
+        message: 'Validation failed',
+        data: {
+          fieldErrors: {
+            telephone: 'Telephone is not reachable',
+            address: 'Address is incomplete',
+          },
+        },
+        timestamp: '',
+      },
+      { status: 400 },
+    )))
+
+    const { onClose } = renderDialog()
+    await userEvent.type(screen.getByLabelText('First name'), 'Ada')
+    await userEvent.type(screen.getByLabelText('Last name'), 'Lovelace')
+    await userEvent.type(screen.getByLabelText('Telephone'), '+1 234 567 890')
+    await userEvent.type(screen.getByLabelText('Email'), 'ada@example.com')
+    await userEvent.type(screen.getByLabelText('Address'), '1 Analytical Engine Way')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByText('Telephone is not reachable')).toBeInTheDocument()
+    expect(screen.getByText('Address is incomplete')).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+  })
 })
