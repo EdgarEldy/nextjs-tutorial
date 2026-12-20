@@ -47,6 +47,10 @@ export function useCategory(id: number) {
  * already used by the role and permission pickers) and projects the response
  * down to the `content` array so consumers don't need to know about paging
  * at all.
+ *
+ * `staleTime` mirrors react-tutorial's `useAllCategories`, which caches the
+ * flat option list for five minutes: it backs a picker, not a live table, so
+ * refetching on every component mount would be wasted work.
  * @returns TanStack query resolving to the flat category array
  */
 export function useCategoryOptions() {
@@ -55,5 +59,6 @@ export function useCategoryOptions() {
     queryKey: ['categories', jti ?? 'anonymous', 'options'],
     queryFn: ({ signal }) => getCategories({ page: 0, size: 1000 }, signal),
     select: (data) => data.content,
+    staleTime: 5 * 60 * 1000,
   })
 }
