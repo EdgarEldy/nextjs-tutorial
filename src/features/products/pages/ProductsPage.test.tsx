@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse, delay } from 'msw'
 import { setupServer } from 'msw/node'
@@ -133,12 +133,37 @@ describe('ProductsPage', () => {
     expect(lastSearch?.has('maxPrice')).toBe(false)
 
     await userEvent.type(screen.getByLabelText('Filter by product name'), 'phone')
-    await screen.findByText('No products found')
-    expect(lastSearch?.get('productName')).toBe('phone')
+    await waitFor(() => expect(lastSearch?.get('productName')).toBe('phone'))
 
     await userEvent.selectOptions(screen.getByLabelText('Filter by category'), '1')
     await screen.findByText('No products found')
     expect(lastSearch?.get('categoryId')).toBe('1')
+
+    await userEvent.type(screen.getByLabelText('Min price'), '10')
+    await screen.findByText('No products found')
+    expect(lastSearch?.get('minPrice')).toBe('10')
+
+    await userEvent.type(screen.getByLabelText('Max price'), '100')
+    await screen.findByText('No products found')
+    expect(lastSearch?.get('maxPrice')).toBe('100')
+  })
+
+  it('resets to the first page when a filter changes', async () => {
+    server.use(http.get('*/api/v1/products', ({ request }) => {
+      const page = Number(new URL(request.url).searchParams.get('page') ?? '0')
+      return HttpResponse.json(apiResponse({
+        content: [product({ id: page + 1 })], page, size: 1, totalElements: 2, totalPages: 2,
+      }))
+    }))
+
+    renderPage()
+    await screen.findByRole('row', { name: /Headphones/ })
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await waitFor(() => expect(screen.getByText('Page 2 of 2')).toBeInTheDocument())
+
+    await userEvent.selectOptions(screen.getByLabelText('Filter by category'), '1')
+
+    expect(await screen.findByText('Page 1 of 2')).toBeInTheDocument()
   })
 
   it('shows a delete rejection inline and keeps the product row', async () => {
