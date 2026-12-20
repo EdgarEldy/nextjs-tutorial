@@ -51,7 +51,7 @@ function cartWithOneItem() {
   }
 }
 
-function order(overrides: Record<string, unknown> = {}): OrderResponse {
+function order(overrides: Partial<OrderResponse> = {}): OrderResponse {
   return {
     id: 1,
     order_number: 'ORD-1',
@@ -62,7 +62,7 @@ function order(overrides: Record<string, unknown> = {}): OrderResponse {
     total_amount: 9.99,
     items: [{ id: 1, product_id: 2, product_name: 'Widget', unit_price: 9.99, quantity: 1, subtotal: 9.99 }],
     ...overrides,
-  } as OrderResponse
+  }
 }
 
 function makeToken(): string {
@@ -180,6 +180,53 @@ describe('OrderFormDialog create mode (cart-driven)', () => {
 
     expect(await screen.findByText('Quantity must be a positive whole number')).toBeInTheDocument()
   })
+
+  it('keeps an inline 422 business-rule error and the create flow open', async () => {
+    server.use(
+      http.get('*/api/v1/cart', () => HttpResponse.json(apiResponse(emptyCart()))),
+      http.post('*/api/v1/cart/items', () => HttpResponse.json(
+        { success: false, message: 'Product is unavailable', data: { title: 'Business rule', status: 422, detail: 'Product is unavailable', instance: '/api/v1/cart/items' }, timestamp: '' },
+        { status: 422 },
+      )),
+    )
+
+    renderDialog()
+
+    await screen.findByRole('option', { name: 'Widget' })
+    const productSelect = screen.getByRole('combobox', { name: 'Product' })
+    await userEvent.selectOptions(productSelect, '2')
+    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }))
+
+    expect(await screen.findByText('Product is unavailable')).toBeInTheDocument()
+    expect(screen.getByText('Create order')).toBeInTheDocument()
+  })
+
+  it('maps a 400 fieldErrors entry onto the add-item quantity field', async () => {
+    server.use(
+      http.get('*/api/v1/cart', () => HttpResponse.json(apiResponse(emptyCart()))),
+      http.post('*/api/v1/cart/items', () => HttpResponse.json(
+        {
+          success: false,
+          message: 'Validation failed',
+          data: {
+            title: 'Validation failed', status: 400, detail: 'Validation failed',
+            instance: '/api/v1/cart/items', fieldErrors: { quantity: 'Quantity must be greater than 0' },
+          },
+          timestamp: '',
+        },
+        { status: 400 },
+      )),
+    )
+
+    renderDialog()
+
+    await screen.findByRole('option', { name: 'Widget' })
+    const productSelect = screen.getByRole('combobox', { name: 'Product' })
+    await userEvent.selectOptions(productSelect, '2')
+    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }))
+
+    expect(await screen.findByText('Quantity must be greater than 0')).toBeInTheDocument()
+  })
 })
 
 describe('OrderFormDialog edit mode (direct PUT, no cart)', () => {
@@ -226,5 +273,31 @@ describe('OrderFormDialog edit mode (direct PUT, no cart)', () => {
     const productSelect = await screen.findByRole('combobox', { name: 'Product' })
     expect(customerSelect).toHaveValue('')
     expect(productSelect).toHaveValue('')
+  })
+
+  it('maps a 400 fieldErrors entry onto the matching edit field and keeps the dialog open', async () => {
+    server.use(
+      http.get('*/api/v1/cart', () => HttpResponse.json(apiResponse(emptyCart()))),
+      http.put('*/api/v1/orders/1', () => HttpResponse.json(
+        {
+          success: false,
+          message: 'Validation failed',
+          data: {
+            title: 'Validation failed', status: 400, detail: 'Validation failed',
+            instance: '/api/v1/orders/1', fieldErrors: { customer_id: 'Select a customer' },
+          },
+          timestamp: '',
+        },
+        { status: 400 },
+      )),
+    )
+
+    const { onClose } = renderDialog(order())
+
+    await screen.findByRole('option', { name: 'Ada Lovelace' })
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByText('Select a customer')).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
   })
 })
